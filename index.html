@@ -1,0 +1,3105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf7ff">
+<meta name="app-version" content="20261206-2000">
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjogIk1vbiBDTTIiLCAic2hvcnRfbmFtZSI6ICJNb24gQ00yIiwgInN0YXJ0X3VybCI6ICIuIiwgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmYWY3ZmYiLCAidGhlbWVfY29sb3IiOiAiI2ZhZjdmZiJ9">
+<title>Mon CM2</title>
+<style>
+:root {
+  --bg: #faf7ff;
+  --bg2: #ffffff;
+  --card: #ffffff;
+  --accent: #d6336c;
+  --green: #2f9e44;
+  --blue: #1c7ed6;
+  --purple: #7048e8;
+  --orange: #e8590c;
+  --yellow: #e8a317;
+  --teal: #0c8599;
+  --pink: #d6336c;
+  --text: #2b2850;
+  --text2: #5f5b80;
+  --correct: #2f9e44;
+  --wrong: #d6336c;
+  --radius: 18px;
+  --line: rgba(60,40,120,0.12);
+  --soft: rgba(112,72,232,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* ─── HEADER ─── */
+.header {
+  background: linear-gradient(135deg, var(--bg2), var(--card));
+  padding: 16px 16px 14px;
+  text-align: center;
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 2px solid rgba(233,69,96,0.3);
+}
+.header h1 { font-size: 22px; font-weight: 800; }
+.header h1 span { color: var(--accent); }
+.header .sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.back-btn {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; display: none; align-items: center; justify-content: center;
+}
+.back-btn:active { background: rgba(60,40,120,0.18); }
+
+/* ─── ROUE CRANTÉE ─── */
+.settings-btn {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.settings-btn:active { background: rgba(60,40,120,0.18); }
+
+/* ─── BOUTON DEVOIRS (📚 bulle rouge) ─── */
+.devoirs-btn {
+  position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.devoirs-btn:active { background: rgba(60,40,120,0.18); }
+.devoirs-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--accent); color: #fff;
+  font-size: 10px; font-weight: 800;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  display: none;
+}
+.devoirs-badge.show { display: flex; }
+
+/* ─── BOUTON ARCHIVE DEVOIRS ─── */
+.archive-btn {
+  position: absolute; right: 108px; top: 50%; transform: translateY(-50%);
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 40px; height: 40px; border-radius: 50%; font-size: 20px;
+  cursor: pointer; display: none; align-items: center; justify-content: center;
+}
+.archive-btn.has-done { display: flex; }
+.archive-btn:active { background: rgba(60,40,120,0.18); }
+.archive-badge {
+  position: absolute; top: -4px; right: -4px;
+  background: var(--green); color: #fff;
+  font-size: 10px; font-weight: 800;
+  width: 18px; height: 18px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+
+/* ─── PANNEAU DEVOIRS (bottom-sheet) ─── */
+.devoirs-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.devoirs-overlay.show { display: flex; }
+.devoirs-sheet {
+  background: var(--bg2);
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 500px;
+  padding: 0 0 32px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-top: 3px solid var(--accent);
+}
+.devoirs-sheet-header {
+  position: sticky; top: 0;
+  background: var(--bg2);
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(60,40,120,0.09);
+}
+.devoirs-sheet-header h3 { font-size: 17px; font-weight: 800; }
+.devoirs-sheet-close {
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 36px; height: 36px; border-radius: 50%; font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.devoirs-day-label {
+  font-size: 12px; font-weight: 800; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text2);
+  margin: 16px 16px 6px;
+}
+#devoirsSheetContent .devoir-card {
+  margin: 0 16px 12px;
+}
+
+/* ─── PANNEAU ARCHIVE ─── */
+.archive-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.archive-overlay.show { display: flex; }
+.archive-panel {
+  background: var(--bg2);
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 500px;
+  padding: 0 0 32px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-top: 3px solid var(--green);
+}
+.archive-panel-header {
+  position: sticky; top: 0;
+  background: var(--bg2);
+  padding: 16px 20px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(60,40,120,0.09);
+}
+.archive-panel-header h3 { font-size: 17px; font-weight: 800; }
+.archive-panel-close {
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 36px; height: 36px; border-radius: 50%; font-size: 18px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.archive-devoir-card {
+  background: linear-gradient(135deg, rgba(0,184,148,0.12), rgba(15,52,96,0.5));
+  border: 1.5px solid rgba(0,184,148,0.4);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  margin: 12px 16px 0;
+}
+.archive-devoir-card .devoir-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.archive-devoir-card .devoir-badge {
+  background: var(--green); color: #fff; font-weight: 800;
+  font-size: 11px; padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+}
+.archive-devoir-card .devoir-title { font-size: 15px; font-weight: 800; margin-top: 8px; }
+.archive-devoir-card .devoir-note { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+.archive-devoir-card .devoir-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.archive-devoir-card .archive-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.archive-action-btn {
+  display: block; width: 100%;
+  border: none; border-radius: 10px; padding: 11px;
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+}
+.archive-action-btn:active { transform: scale(0.97); }
+.archive-undo-btn {
+  display: block; width: 100%; margin-top: 8px;
+  background: rgba(60,40,120,0.063);
+  border: 1px solid rgba(60,40,120,0.135);
+  color: var(--text2); border-radius: 10px; padding: 9px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+}
+.archive-undo-btn:active { background: rgba(60,40,120,0.135); }
+.archive-empty {
+  text-align: center; padding: 40px 20px;
+  color: var(--text2); font-size: 15px;
+}
+.archive-sync-note {
+  margin: 16px 16px 0;
+  background: rgba(253,203,110,0.1);
+  border: 1px solid rgba(253,203,110,0.3);
+  border-radius: 10px; padding: 12px 14px;
+  font-size: 12px; color: var(--yellow);
+  line-height: 1.5;
+}
+
+/* ─── PANNEAU RESSOURCES ─── */
+.resources-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(0,0,0,0.7);
+  display: none; align-items: flex-end; justify-content: center;
+}
+.resources-overlay.show { display: flex; }
+.resources-panel {
+  background: var(--bg2);
+  border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 500px;
+  padding: 0 0 32px;
+  max-height: 80vh;
+  overflow-y: auto;
+  border-top: 3px solid var(--accent);
+}
+.resources-panel-header {
+  position: sticky; top: 0;
+  background: var(--bg2);
+  padding: 16px 18px 12px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(60,40,120,0.09);
+}
+.resources-panel-header h3 { font-size: 17px; font-weight: 800; }
+.resources-panel-close {
+  background: rgba(60,40,120,0.09); border: none; color: var(--text);
+  width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.resources-panel-close:active { background: rgba(60,40,120,0.18); }
+.resources-panel-body { padding: 0; }
+.res-tabs {
+  display: flex; border-bottom: 1.5px solid rgba(60,40,120,0.09);
+  padding: 0 18px; gap: 0;
+}
+.res-tab {
+  padding: 12px 16px; font-size: 13px; font-weight: 700;
+  color: var(--text2); cursor: pointer; border: none;
+  background: none; border-bottom: 2px solid transparent;
+  margin-bottom: -1.5px;
+}
+.res-tab.active { color: var(--purple); border-bottom-color: var(--purple); }
+.res-tab-content { display: none; padding: 12px 18px; }
+.res-tab-content.active { display: block; }
+.res-copy-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  background: rgba(108,92,231,0.12);
+  border: 1.5px solid rgba(108,92,231,0.35);
+  border-radius: 10px; color: var(--purple);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  margin-bottom: 16px;
+}
+.res-copy-btn:active { opacity: 0.8; }
+.res-copy-btn .copy-ok { display:none; color: var(--green); }
+.res-copy-btn.copied .copy-default { display:none; }
+.res-copy-btn.copied .copy-ok { display:inline; }
+/* Programme */
+.prog-matiere-block { margin-bottom: 18px; }
+.prog-matiere-title {
+  font-size: 13px; font-weight: 800;
+  color: var(--text2); text-transform: uppercase;
+  letter-spacing: 0.07em; margin-bottom: 8px;
+  padding-bottom: 5px; border-bottom: 1px solid rgba(60,40,120,0.072);
+}
+.prog-chapitre {
+  display: flex; align-items: flex-start; gap: 8px;
+  padding: 8px 10px; margin-bottom: 5px;
+  background: rgba(60,40,120,0.036);
+  border-radius: 8px; border-left: 3px solid transparent;
+}
+.prog-chapitre .prog-ch-name {
+  font-size: 13px; font-weight: 600; flex: 1;
+}
+.prog-chapitre .prog-ch-count {
+  font-size: 10px; color: var(--text2);
+  background: rgba(60,40,120,0.072);
+  border-radius: 5px; padding: 2px 5px;
+  white-space: nowrap;
+}
+.prog-copy-btn {
+  display: flex; align-items: center; gap: 8px;
+  width: 100%;
+  padding: 11px 14px;
+  background: rgba(0,184,148,0.1);
+  border: 1.5px solid rgba(0,184,148,0.3);
+  border-radius: 10px; color: var(--green);
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  margin-bottom: 16px;
+}
+.prog-copy-btn:active { opacity: 0.8; }
+.prog-copy-btn .copy-ok { display:none; color: var(--green); }
+.prog-copy-btn.copied .copy-default { display:none; }
+.prog-copy-btn.copied .copy-ok { display:inline; }
+.resources-subject-block { margin-bottom: 18px; }
+.resources-subject-block h4 {
+  font-size: 13px; font-weight: 700; color: var(--text2);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.resources-file-item {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(60,40,120,0.045);
+  border-radius: 10px; padding: 10px 12px;
+  margin-bottom: 6px;
+  border-left: 3px solid rgba(60,40,120,0.135);
+}
+.resources-file-icon { font-size: 20px; flex-shrink: 0; }
+.resources-file-info { flex: 1; }
+.resources-file-name { font-size: 14px; font-weight: 600; }
+.resources-file-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.resources-empty {
+  text-align: center; padding: 32px 20px;
+  color: var(--text2); font-size: 14px;
+}
+.resources-empty .big { font-size: 40px; margin-bottom: 8px; }
+.resources-add-hint {
+  background: rgba(233,69,96,0.1);
+  border: 1.5px solid rgba(233,69,96,0.3);
+  border-radius: 12px; padding: 12px 16px;
+  font-size: 13px; color: var(--text2); margin: 12px 0 0;
+  line-height: 1.5;
+}
+.resources-add-hint strong { color: var(--accent); }
+
+/* ─── SCREENS ─── */
+.screen { display: none; padding: 16px; padding-bottom: 80px; }
+.screen.active { display: block; }
+
+/* ─── KOALA MASCOT ─── */
+.koala-hero {
+  text-align: center;
+  padding: 12px 0 4px;
+}
+.koala-hero svg { width: 90px; height: 90px; }
+.koala-hello {
+  font-size: 15px; color: var(--text2);
+  margin-top: 6px; margin-bottom: 2px;
+}
+.koala-hello span { color: var(--yellow); font-weight: 700; }
+
+/* ─── SECTION HEADER ─── */
+.section-header {
+  display: flex; align-items: center; gap: 8px;
+  max-width: 500px; margin: 18px auto 10px;
+}
+.section-header h2 { font-size: 16px; font-weight: 700; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+.section-header hr { flex: 1; border: none; border-top: 1px solid rgba(60,40,120,0.09); }
+
+/* ─── SUBJECT GRID ─── */
+.subject-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 500px;
+  margin: 0 auto;
+}
+.subject-card {
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid transparent;
+  transition: transform 0.15s, border-color 0.15s;
+  -webkit-user-select: none; user-select: none;
+}
+.subject-card:active { transform: scale(0.96); }
+.subject-card .emoji { font-size: 42px; display: block; margin-bottom: 10px; }
+.subject-card .name { font-size: 16px; font-weight: 700; }
+.subject-card .count { font-size: 12px; color: var(--text2); margin-top: 4px; }
+.subject-card[data-color="blue"] { border-color: var(--blue); }
+.subject-card[data-color="purple"] { border-color: var(--purple); }
+.subject-card[data-color="green"] { border-color: var(--green); }
+.subject-card[data-color="orange"] { border-color: var(--orange); }
+.subject-card[data-color="teal"] { border-color: var(--teal); }
+.subject-card[data-color="pink"] { border-color: var(--pink); }
+
+/* ─── CHAPTER LIST ─── */
+.chapter-list { max-width: 500px; margin: 16px auto; }
+.chapter-item {
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  border-left: 4px solid var(--accent);
+  transition: transform 0.12s;
+}
+.chapter-item:active { transform: scale(0.98); }
+.chapter-item .ch-title { font-size: 16px; font-weight: 700; }
+.chapter-item .ch-desc { font-size: 13px; color: var(--text2); margin-top: 4px; }
+.chapter-item--grouped { margin-left: 8px; }
+.chapter-group-header {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgba(60,40,120,0.2);
+  padding: 12px 4px 4px;
+  margin-top: 4px;
+}
+
+/* ─── DEVOIRS À VENIR (bandeau accueil) ─── */
+.devoirs-inline-banner {
+  max-width: 500px; margin: 0 auto 16px;
+  background: linear-gradient(135deg, rgba(253,203,110,0.18), rgba(15,52,96,0.6));
+  border: 2px solid var(--yellow);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  cursor: pointer;
+  display: flex; align-items: center; gap: 14px;
+  -webkit-user-select: none; user-select: none;
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+.devoirs-inline-banner:active { transform: scale(0.97); }
+.devoirs-inline-banner .dib-icon { font-size: 32px; flex-shrink: 0; }
+.devoirs-inline-banner .dib-body { flex: 1; }
+.devoirs-inline-banner .dib-title { font-size: 17px; font-weight: 800; }
+.devoirs-inline-banner .dib-sub { font-size: 13px; color: var(--text2); margin-top: 3px; }
+.devoirs-inline-banner .dib-arrow { font-size: 20px; color: var(--yellow); flex-shrink: 0; }
+.devoirs-inline-banner .dib-badge {
+  background: var(--accent); color: #fff;
+  font-size: 15px; font-weight: 900;
+  min-width: 32px; height: 32px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0 8px; flex-shrink: 0;
+}
+.devoirs-panel { max-width: 500px; margin: 0 auto 6px; }
+.devoir-card {
+  background: linear-gradient(135deg, rgba(253,203,110,0.18), rgba(15,52,96,0.6));
+  border: 2px solid var(--yellow);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: default;
+}
+.devoir-card .devoir-head {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.devoir-card .devoir-badge {
+  background: var(--yellow); color: #2b2850; font-weight: 800;
+  font-size: 11px; padding: 3px 9px; border-radius: 20px; white-space: nowrap;
+}
+.devoir-card .devoir-title { font-size: 16px; font-weight: 800; margin-top: 8px; }
+.devoir-card .devoir-note { font-size: 13px; color: var(--text2); margin-bottom: 10px; }
+.devoir-card .devoir-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.devoir-subject-label {
+  font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 20px;
+  white-space: nowrap; letter-spacing: 0.01em;
+  background: rgba(253,203,110,0.18); color: var(--yellow);
+  border: 1px solid rgba(253,203,110,0.35);
+}
+.devoir-chip {
+  background: rgba(60,40,120,0.072);
+  border: 1px solid rgba(253,203,110,0.4);
+  color: var(--text);
+  font-size: 13px; font-weight: 600;
+  padding: 8px 12px; border-radius: 10px;
+  cursor: pointer; -webkit-user-select: none; user-select: none;
+  transition: transform 0.12s, background 0.12s;
+}
+.devoir-chip:active { transform: scale(0.96); background: rgba(253,203,110,0.25); }
+.devoir-revise-btn {
+  display: block; width: 100%; margin-top: 12px;
+  background: var(--yellow); color: #2b2850;
+  border: none; border-radius: 10px; padding: 11px;
+  font-size: 14px; font-weight: 800; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+}
+.devoir-revise-btn:active { transform: scale(0.97); }
+.devoir-card.devoir-done { opacity: 0.6; }
+.devoir-done-btn {
+  display: block; width: 100%; margin-top: 10px;
+  background: rgba(60,40,120,0.072);
+  border: 1.5px solid rgba(60,40,120,0.18);
+  color: var(--text);
+  border-radius: 10px; padding: 10px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+}
+.devoir-done-btn.checked { background: var(--green); border-color: var(--green); color: #fff; }
+.devoir-done-btn:active { transform: scale(0.97); }
+
+/* ─── SÉANCES DE RÉVISION ─── */
+.revision-sessions { max-width: 500px; margin: 10px auto; }
+.revision-card {
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border-radius: var(--radius);
+  padding: 20px 18px;
+  margin-bottom: 16px;
+  border: 2px solid rgba(253,203,110,0.3);
+}
+.revision-card.done { border-color: var(--green); opacity: 0.8; }
+.revision-card .rev-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.revision-card .rev-label { font-size: 17px; font-weight: 800; }
+.revision-card .rev-done-badge { background: var(--green); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 20px; }
+.revision-card .rev-sub { font-size: 13px; color: var(--text2); margin-bottom: 12px; }
+.revision-card .rev-chapters { font-size: 13px; color: var(--text2); margin-bottom: 14px; line-height: 1.6; }
+.revision-card .rev-chapters b { color: var(--text); }
+.revision-start-btn {
+  display: block; width: 100%;
+  background: linear-gradient(135deg, var(--yellow), #f0a830);
+  color: #2b2850; border: none; border-radius: 10px;
+  padding: 13px; font-size: 15px; font-weight: 800; cursor: pointer;
+  -webkit-user-select: none; user-select: none;
+}
+.revision-start-btn:active { transform: scale(0.97); }
+.revision-start-btn.redo { background: rgba(60,40,120,0.09); color: var(--text); }
+.revision-intro { max-width: 500px; margin: 0 auto 6px; font-size: 13px; color: var(--text2); text-align: center; padding: 0 8px; }
+
+/* ─── AIDE AU DEVOIR (indices progressifs) ─── */
+.aide-method {
+  max-width: 500px; margin: 0 auto 16px;
+  background: linear-gradient(135deg, rgba(108,92,231,0.18), rgba(15,52,96,0.6));
+  border-left: 3px solid var(--purple);
+  border-radius: 10px; padding: 14px 16px;
+  font-size: 13px; color: var(--text2); line-height: 1.6;
+}
+.aide-method strong { color: var(--text); }
+.aide-phrases { max-width: 500px; margin: 0 auto; }
+.aide-card {
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.aide-card .aide-num { font-size: 11px; font-weight: 800; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.aide-card .aide-text { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; }
+.aide-hint-box {
+  background: rgba(253,203,110,0.12);
+  border-left: 3px solid var(--yellow);
+  border-radius: 8px; padding: 10px 12px;
+  font-size: 13px; color: var(--text); margin-bottom: 10px;
+  line-height: 1.5;
+}
+.aide-hint-box div { margin-bottom: 6px; }
+.aide-hint-box div:last-child { margin-bottom: 0; }
+.aide-hint-box { line-height: 1.75; }
+.aide-hint-box .hint-item { margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed rgba(60,40,120,0.162); }
+.aide-hint-box .hint-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.aide-hint-box .hint-head { margin-bottom: 8px; }
+.aide-hint-box .hint-body { margin-bottom: 0; }
+.aide-hint-btn {
+  background: rgba(253,203,110,0.2);
+  border: 1.5px solid var(--yellow);
+  color: var(--text);
+  font-size: 13px; font-weight: 700;
+  padding: 9px 14px; border-radius: 10px;
+  cursor: pointer; -webkit-user-select: none; user-select: none;
+}
+.aide-hint-btn:active { transform: scale(0.97); }
+.aide-hint-btn.spent { opacity: 0.4; cursor: default; }
+.aide-subtask { font-size: 12px; font-weight: 800; color: var(--yellow); text-transform: uppercase; letter-spacing: 0.05em; margin: 12px 0 8px; }
+.aide-track:first-of-type .aide-subtask { margin-top: 0; }
+.aide-track { margin-bottom: 4px; }
+
+/* ─── PHOTO MEMO (chapter memos) ─── */
+/* ─── ACTIVITY BUTTONS ─── */
+.activity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 500px;
+  margin: 20px auto;
+}
+.activity-btn {
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border-radius: var(--radius);
+  padding: 28px 16px;
+  text-align: center;
+  cursor: pointer;
+  border: 2px solid rgba(60,40,120,0.09);
+  transition: transform 0.15s;
+}
+.activity-btn:active { transform: scale(0.96); }
+.activity-btn .emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+.activity-btn .label { font-size: 15px; font-weight: 700; }
+
+/* ─── QUIZ ─── */
+.quiz-container { max-width: 500px; margin: 0 auto; }
+.quiz-progress {
+  background: rgba(60,40,120,0.09);
+  border-radius: 20px; height: 8px;
+  margin-bottom: 20px; overflow: hidden;
+}
+.quiz-progress-bar {
+  height: 100%; background: var(--accent);
+  border-radius: 20px; transition: width 0.3s;
+}
+.quiz-question-num { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+.quiz-question {
+  font-size: 18px; font-weight: 700;
+  margin-bottom: 20px; line-height: 1.4;
+}
+.quiz-option {
+  background: rgba(60,40,120,0.072);
+  border: 2px solid rgba(60,40,120,0.135);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1.4;
+  transition: background 0.15s, border-color 0.15s;
+}
+.quiz-option:active { background: rgba(60,40,120,0.135); }
+.quiz-option.correct {
+  background: rgba(0,184,148,0.2);
+  border-color: var(--correct);
+}
+.quiz-option.wrong {
+  background: rgba(233,69,96,0.2);
+  border-color: var(--wrong);
+}
+.quiz-option.disabled { pointer-events: none; opacity: 0.6; }
+.quiz-explanation {
+  background: rgba(60,40,120,0.054);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--text2);
+  display: none;
+}
+.quiz-next {
+  display: none;
+  width: 100%;
+  padding: 16px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.quiz-next:active { opacity: 0.85; }
+.quiz-score {
+  text-align: center;
+  padding: 40px 20px;
+}
+.quiz-score .big { font-size: 64px; font-weight: 800; }
+.quiz-score .msg { font-size: 18px; margin-top: 12px; color: var(--text2); }
+.quiz-restart {
+  display: inline-block;
+  padding: 14px 32px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 24px;
+}
+
+/* ─── FLASHCARDS ─── */
+.flashcard-container { max-width: 500px; margin: 0 auto; text-align: center; }
+.flashcard-counter { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+.flashcard {
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border: 2px solid rgba(60,40,120,0.135);
+  border-radius: 20px;
+  padding: 40px 24px;
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+}
+.flashcard .face {
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+}
+.flashcard .front { font-weight: 700; }
+.flashcard .back { display: none; color: var(--yellow); }
+.flashcard.flipped .front { display: none; }
+.flashcard.flipped .back { display: block; }
+.flashcard-hint { font-size: 12px; color: var(--text2); margin-top: 12px; }
+
+/* ─── SWIPE BUTTONS (Bao-style) ─── */
+.flashcard-judge {
+  display: flex; gap: 12px; margin-top: 16px; max-width: 500px; margin-left: auto; margin-right: auto;
+}
+.btn-review {
+  flex: 1; padding: 14px;
+  background: rgba(233,69,96,0.15);
+  border: 2px solid var(--wrong);
+  color: var(--wrong);
+  border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.btn-review:active { background: rgba(233,69,96,0.3); }
+.btn-mastered {
+  flex: 1; padding: 14px;
+  background: rgba(0,184,148,0.15);
+  border: 2px solid var(--correct);
+  color: var(--correct);
+  border-radius: 12px; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.btn-mastered:active { background: rgba(0,184,148,0.3); }
+
+/* ─── SUMMARY ─── */
+.summary-container {
+  max-width: 500px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, var(--card), var(--bg2));
+  border-radius: var(--radius);
+  padding: 20px;
+  line-height: 1.7;
+  font-size: 15px;
+}
+.summary-audio-btn {
+  float: right;
+  background: rgba(9,132,227,0.2);
+  border: 1.5px solid rgba(9,132,227,0.4);
+  color: var(--blue);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-left: 10px;
+  margin-top: 2px;
+}
+.summary-audio-btn:active { transform: scale(0.95); }
+.summary-audio-btn.playing { background: rgba(233,69,96,0.2); border-color: rgba(233,69,96,0.4); color: var(--accent); }
+.summary-container h2 { font-size: 20px; margin-bottom: 14px; color: var(--yellow); }
+.summary-container h3 { font-size: 16px; margin: 16px 0 8px; color: var(--teal); }
+.summary-container ul { padding-left: 20px; margin: 8px 0; }
+.summary-container li { margin-bottom: 6px; color: var(--text2); }
+.summary-container strong { color: var(--text); }
+.summary-container .key-term {
+  display: inline-block;
+  background: rgba(253,203,110,0.15);
+  color: var(--yellow);
+  padding: 2px 8px; border-radius: 6px; font-weight: 600;
+}
+
+/* ─── ENCOURAGEMENT POPUP ─── */
+.encourage-toast {
+  position: fixed;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  background: rgba(30,180,80,0.92);
+  color: #fff;
+  padding: 20px 32px;
+  border-radius: 20px;
+  font-size: 22px; font-weight: 800;
+  text-align: center;
+  z-index: 999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s, transform 0.3s;
+}
+.encourage-toast.wrong-toast {
+  background: rgba(210,40,60,0.92);
+}
+.encourage-toast.show {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+.encourage-toast .toast-emoji { font-size: 48px; display: block; margin-bottom: 8px; }
+
+/* ─── STREAK COUNTER ─── */
+.streak-bar {
+  display: flex; align-items: center; justify-content: center;
+  gap: 6px; margin-bottom: 16px;
+  font-size: 14px; color: var(--yellow); font-weight: 600;
+}
+.streak-bar .streak-dot {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: rgba(60,40,120,0.135);
+  transition: background 0.3s, transform 0.3s;
+}
+.streak-bar .streak-dot.lit { background: var(--correct); transform: scale(1.2); }
+.streak-bar .streak-dot.miss { background: var(--wrong); opacity: 0.5; }
+
+/* ─── MIND MAP ─── */
+.mindmap-container { max-width: 500px; margin: 0 auto; text-align: center; }
+.mindmap-zoom {
+  display: flex; gap: 10px; justify-content: center; margin-bottom: 12px;
+}
+.mindmap-zoom button {
+  padding: 8px 18px;
+  background: rgba(60,40,120,0.09);
+  color: var(--text); border: none; border-radius: 10px;
+  font-size: 18px; cursor: pointer; font-weight: 700;
+}
+.mindmap-zoom button:active { background: rgba(60,40,120,0.18); }
+.mindmap-scroll {
+  overflow: auto; -webkit-overflow-scrolling: touch;
+  border-radius: 12px;
+  background: rgba(60,40,120,0.027);
+  padding: 8px;
+}
+.mindmap-scroll svg { display: block; transition: width 0.2s; min-width: 100%; }
+.mm-text { font-family: -apple-system, sans-serif; fill: #fff; font-size: 11px; text-anchor: middle; dominant-baseline: central; }
+.mm-text-sm { font-family: -apple-system, sans-serif; fill: #ddd; font-size: 9px; text-anchor: middle; dominant-baseline: central; }
+
+/* ─── SECTION TITLE ─── */
+.section-title { text-align: center; margin: 16px 0; }
+.section-title .emoji { font-size: 32px; }
+.section-title h2 { font-size: 20px; font-weight: 800; margin-top: 6px; }
+.section-title .sub { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+/* ─── KOALA in quiz ─── */
+.quiz-koala {
+  text-align: center; margin-bottom: 12px;
+}
+.quiz-koala svg { width: 52px; height: 52px; }
+
+/* ══════════════════════════════════════════════════
+   RESPONSIVE — PAYSAGE MOBILE (portrait → landscape, < 1024px)
+   La roue crantée sort du header et se fixe en bas à droite
+   ══════════════════════════════════════════════════ */
+@media (orientation: landscape) and (max-width: 1023px) {
+  .settings-btn {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    top: auto;
+    left: auto;
+    transform: none;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+    z-index: 200;
+    background: rgba(15, 52, 96, 0.85);
+    border: 1.5px solid rgba(60,40,120,0.135);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  }
+  .devoirs-btn {
+    position: fixed;
+    bottom: 14px;
+    right: 68px;
+    top: auto; left: auto; transform: none;
+    width: 44px; height: 44px; font-size: 20px;
+    z-index: 200;
+    background: rgba(233,69,96,0.25);
+    border: 1.5px solid rgba(233,69,96,0.5);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  }
+  .archive-btn.has-done {
+    position: fixed;
+    bottom: 14px;
+    right: 122px;
+    top: auto; left: auto; transform: none;
+    width: 44px; height: 44px; font-size: 20px;
+    z-index: 200;
+    background: rgba(0,184,148,0.25);
+    border: 1.5px solid rgba(0,184,148,0.4);
+    box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+  }
+}
+
+/* ══════════════════════════════════════════════════
+   RESPONSIVE — TABLETTE ≥ 640px
+   Contenu plus large, grilles 3 col, panneau plus haut
+   ══════════════════════════════════════════════════ */
+@media (min-width: 640px) {
+  /* Limite de contenu élargie */
+  .section-header,
+  .subject-grid,
+  .chapter-list,
+  .activity-grid,
+  .quiz-container,
+  .flashcard-container,
+  .summary-container,
+  .mindmap-container {
+    max-width: 700px;
+  }
+
+  /* Grille matières : 3 colonnes */
+  .subject-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  /* Grille activités : 4 colonnes */
+  .activity-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  /* Koala plus grand */
+  .koala-hero svg { width: 110px; height: 110px; }
+  .koala-hello { font-size: 17px; }
+
+  /* Header plus aéré */
+  .header { padding: 18px 20px 16px; }
+  .header h1 { font-size: 26px; }
+
+  /* Panneau ressources en modale centrée (pas en bottom sheet) */
+  .resources-overlay { align-items: center; }
+  .resources-panel {
+    border-radius: 20px;
+    max-width: 560px;
+    max-height: 85vh;
+  }
+
+  /* Cards matières : padding plus généreux */
+  .subject-card { padding: 28px 20px; }
+  .subject-card .emoji { font-size: 40px; }
+
+  /* Quiz / flashcards: plus d'espace */
+  .quiz-container, .flashcard-container { padding: 0 8px; }
+
+  /* Activité grid : icônes plus grandes */
+  .activity-btn .emoji { font-size: 42px; }
+  .activity-btn .label { font-size: 16px; }
+}
+
+/* ══════════════════════════════════════════════════
+   RESPONSIVE — DESKTOP ≥ 1024px
+   Layout deux-colonnes : sidebar gauche + contenu droit
+   ══════════════════════════════════════════════════ */
+@media (min-width: 1024px) {
+  /* Wrapper global en flex row */
+  body {
+    display: flex;
+    flex-direction: row;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  /* Header devient sidebar gauche fixe */
+  .header {
+    position: fixed;
+    top: 0; left: 0;
+    width: 260px;
+    height: 100vh;
+    border-bottom: none;
+    border-right: 2px solid rgba(233,69,96,0.3);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 32px 20px;
+    text-align: center;
+    z-index: 100;
+  }
+
+  .header h1 { font-size: 22px; }
+  .header .sub { font-size: 13px; margin-top: 6px; }
+
+  /* Bouton retour repositionné dans la sidebar */
+  .back-btn {
+    position: absolute; top: 20px; left: 16px;
+    transform: none;
+  }
+
+  /* Roue crantée repositionnée */
+  .settings-btn {
+    position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+    width: 48px; height: 48px; font-size: 22px;
+  }
+  /* Bouton devoirs repositionné dans la sidebar */
+  .devoirs-btn {
+    position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%);
+    right: auto; top: auto;
+    width: 48px; height: 48px; font-size: 22px;
+    background: rgba(233,69,96,0.2);
+    border: 1.5px solid rgba(233,69,96,0.5);
+  }
+  /* Bouton archive repositionné au-dessus du bouton devoirs */
+  .archive-btn.has-done {
+    position: absolute; bottom: 132px; left: 50%; transform: translateX(-50%);
+    right: auto; top: auto;
+    width: 48px; height: 48px; font-size: 22px;
+    background: rgba(0,184,148,0.2);
+    border: 1.5px solid rgba(0,184,148,0.5);
+  }
+
+  /* Zone de contenu décalée à droite de la sidebar */
+  .screen {
+    margin-left: 260px;
+    width: calc(100% - 260px);
+    min-height: 100vh;
+    padding: 32px 40px 60px;
+  }
+
+  /* Limites de contenu élargies */
+  .section-header,
+  .subject-grid,
+  .chapter-list,
+  .activity-grid,
+  .quiz-container,
+  .flashcard-container,
+  .summary-container,
+  .mindmap-container {
+    max-width: 840px;
+  }
+
+  /* Grille matières : 4 colonnes sur grand écran */
+  .subject-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+  /* Grille activités : 4 colonnes */
+  .activity-grid { grid-template-columns: repeat(4, 1fr); gap: 18px; }
+
+  /* Panneau ressources : sidebar droite slide-in */
+  .resources-overlay { align-items: flex-start; justify-content: flex-end; }
+  .resources-panel {
+    border-radius: 0;
+    width: 400px;
+    max-width: 400px;
+    max-height: 100vh;
+    height: 100vh;
+    border-top: none;
+    border-left: 2px solid rgba(108,92,231,0.4);
+    margin-right: 0;
+  }
+
+  /* Flashcard plus grande */
+  .flashcard { min-height: 240px; font-size: 20px; }
+
+  /* Quiz : options en 2 colonnes */
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Summary : typo plus grande */
+  .summary-container { font-size: 16px; }
+  .summary-container h2 { font-size: 24px; }
+  .summary-container h3 { font-size: 18px; }
+
+  /* Koala dans la sidebar */
+  .koala-hero {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 0 0 16px;
+  }
+  .koala-hero svg { width: 80px; height: 80px; }
+}
+
+/* ══════════════════════════════════════════════════
+   RESPONSIVE — GRAND DESKTOP ≥ 1400px
+   ══════════════════════════════════════════════════ */
+@media (min-width: 1400px) {
+  .header { width: 300px; }
+  .screen { margin-left: 300px; width: calc(100% - 300px); padding: 40px 60px 60px; }
+  .section-header,
+  .subject-grid,
+  .chapter-list,
+  .activity-grid,
+  .quiz-container,
+  .flashcard-container,
+  .summary-container,
+  .mindmap-container {
+    max-width: 960px;
+  }
+  .subject-grid { grid-template-columns: repeat(4, 1fr); }
+  .resources-panel { width: 460px; max-width: 460px; }
+}
+
+/* ─── LISIBILITÉ TÉLÉPHONE : texte agrandi ─── */
+@media (max-width: 639px) {
+  #screen-quiz, #screen-flashcards, #screen-summary, #screen-revision,
+  #screen-aide, #screen-chapters, #screen-activities,
+  #devoirsSheetContent, #archiveContent { zoom: 1.2; }
+}
+
+/* ─── ZOOM SUR LES PHOTOS ─── */
+.zwrap { position: relative; display: inline-block; max-width: 100%; vertical-align: top; cursor: zoom-in; }
+.zwrap.zfull { display: block; }
+.zwrap::after {
+  content: '🔍'; position: absolute; right: 8px; bottom: 8px;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(0,0,0,0.65); border: 1.5px solid rgba(255,255,255,0.5);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; pointer-events: none;
+}
+#zoomBox {
+  position: fixed; inset: 0; z-index: 9999; background: #0b0b16;
+  display: none; touch-action: none; overflow: hidden; user-select: none; -webkit-user-select: none;
+}
+#zoomBox.show { display: block; }
+#zoomStage { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; transform-origin: 50% 50%; }
+#zoomStage > * { flex-shrink: 0; pointer-events: none; -webkit-user-drag: none; }
+.zoom-bar {
+  position: absolute; left: 0; right: 0; top: 0; padding: 12px 14px;
+  display: flex; gap: 10px; align-items: center; justify-content: flex-end;
+  background: linear-gradient(rgba(0,0,0,0.7), transparent); z-index: 2;
+}
+.zoom-hint { margin-right: auto; font-size: 13px; color: #cfcfe0; }
+.zoom-bar button {
+  width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(60,40,120,0.2);
+  background: rgba(30,30,50,0.9); color: #fff; font-size: 24px; font-weight: 800; cursor: pointer;
+}
+.zoom-bar button.zoom-close { background: var(--accent); border-color: transparent; }
+
+/* ─── MON CM2 : surcouche thème clair ─── */
+.header { background: #fff; border-bottom: 2px solid rgba(214,51,108,0.25); box-shadow: 0 2px 10px rgba(60,40,120,0.06); }
+.header h1 { color: var(--text); }
+.header h1 span { color: var(--accent); }
+.back-btn, .archive-btn, .devoirs-btn, .settings-btn { color: var(--text); }
+.subject-card, .chapter-item, .activity-btn { background: #fff; box-shadow: 0 2px 8px rgba(60,40,120,0.07); border-color: var(--line); }
+.koala-hello span { color: var(--accent); }
+.devoirs-inline-banner, .devoir-card { background: linear-gradient(135deg, #fff6e0, #ffeef4); border: 2px solid #f2b84b; box-shadow: 0 2px 8px rgba(60,40,120,0.07); }
+.devoirs-inline-banner .dib-arrow { color: #b7791f; }
+.summary-container h2 { color: var(--accent); }
+.empty-chapters { text-align:center; color: var(--text2); padding: 28px 18px; font-size: 16px; line-height: 1.6; }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<div class="header">
+  <button class="back-btn" id="backBtn" onclick="goBack()">&#8592;</button>
+  <h1>Mon <span>CM2</span></h1>
+  <div class="sub" id="headerSub">Choisis ta matière !</div>
+  <div id="appVersionLabel" style="font-size:10px;color:rgba(60,40,120,0.4);letter-spacing:0.5px;margin-top:2px;"></div>
+  <button class="archive-btn" id="archiveBtn" onclick="openArchive()" title="Devoirs terminés">
+    🏆
+    <span class="archive-badge" id="archiveBadge"></span>
+  </button>
+  <button class="devoirs-btn" id="devoirsBtn" onclick="openDevoirsSheet()" title="Mes devoirs">
+    📚
+    <span class="devoirs-badge" id="devoirsBadge"></span>
+  </button>
+  <button class="settings-btn" id="settingsBtn" onclick="openResources()" title="Mes documents">⚙️</button>
+</div>
+
+<!-- ─── PANEL DEVOIRS (bottom-sheet) ─── -->
+<div class="devoirs-overlay" id="devoirsOverlay" onclick="closeDevoirsIfBg(event)">
+  <div class="devoirs-sheet">
+    <div class="devoirs-sheet-header">
+      <h3>📚 Devoirs à venir</h3>
+      <button class="devoirs-sheet-close" onclick="closeDevoirsSheet()">✕</button>
+    </div>
+    <div id="devoirsSheetContent"></div>
+  </div>
+</div>
+
+<!-- ─── PANNEAU ARCHIVE DEVOIRS ─── -->
+<div class="archive-overlay" id="archiveOverlay" onclick="closeArchiveIfBg(event)">
+  <div class="archive-panel" id="archivePanel">
+    <div class="archive-panel-header">
+      <h3>🏆 Devoirs terminés</h3>
+      <button class="archive-panel-close" onclick="closeArchive()">✕</button>
+    </div>
+    <div id="archiveContent"></div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SUBJECTS ═══ -->
+<div class="screen active" id="screen-subjects">
+
+  <!-- Koala hero -->
+  <div class="koala-hero">
+    <div id="koalaHero"></div>
+    <div class="koala-hello" id="koalaHello"></div>
+  </div>
+
+  <!-- Devoirs inline -->
+  <div id="devoirsInline"></div>
+
+  <div class="section-header">
+    <h2>Mes matières</h2>
+    <hr>
+  </div>
+
+  <div class="subject-grid" id="subjectGrid"></div>
+</div>
+
+<!-- ═══ SCREEN: CHAPTERS ═══ -->
+<div class="screen" id="screen-chapters">
+  <div class="section-title" id="chapterTitle"></div>
+  <div class="chapter-list" id="chapterList"></div>
+</div>
+
+<!-- ═══ SCREEN: ACTIVITIES ═══ -->
+<div class="screen" id="screen-activities">
+  <div class="section-title" id="activityTitle"></div>
+
+  <!-- Photo memos for this chapter -->
+  
+  <div class="activity-grid">
+    <div class="activity-btn" onclick="startActivity('summary')">
+      <span class="emoji">📝</span>
+      <div class="label">Résumé</div>
+    </div>
+    <div class="activity-btn" onclick="startActivity('quiz')">
+      <span class="emoji">❓</span>
+      <div class="label">Quiz</div>
+    </div>
+    <div class="activity-btn" onclick="startActivity('flashcards')">
+      <span class="emoji">🃏</span>
+      <div class="label">Flashcard</div>
+    </div>
+    <div class="activity-btn" onclick="startActivity('mindmap')">
+      <span class="emoji">🧠</span>
+      <div class="label">Carte mentale</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: RÉVISION (séances) ═══ -->
+<div class="screen" id="screen-revision">
+  <div class="section-title" id="revisionTitle"></div>
+  <div class="revision-sessions" id="revisionSessions"></div>
+</div>
+
+<!-- ═══ SCREEN: AIDE AU DEVOIR (indices progressifs) ═══ -->
+<div class="screen" id="screen-aide">
+  <div class="section-title" id="aideTitle"></div>
+  <div class="aide-method" id="aideMethod"></div>
+  <div class="aide-phrases" id="aidePhrases"></div>
+</div>
+
+<!-- ═══ SCREEN: QUIZ ═══ -->
+<div class="screen" id="screen-quiz">
+  <div class="quiz-container" id="quizContainer"></div>
+</div>
+
+<!-- ═══ SCREEN: FLASHCARDS ═══ -->
+<div class="screen" id="screen-flashcards">
+  <div class="flashcard-container" id="flashcardContainer"></div>
+  <div class="flashcard-judge" id="flashJudge" style="display:none">
+    <button class="btn-review" onclick="judgeCard(false)">🔄 À revoir</button>
+    <button class="btn-mastered" onclick="judgeCard(true)">✅ Je maîtrise</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN: SUMMARY ═══ -->
+<div class="screen" id="screen-summary">
+  <div class="summary-container" id="summaryContainer"></div>
+</div>
+
+<!-- ═══ SCREEN: MINDMAP ═══ -->
+<div class="screen" id="screen-mindmap">
+  <div class="mindmap-container" id="mindmapContainer"></div>
+</div>
+
+
+<!-- ─── RESOURCES OVERLAY ─── -->
+<div class="resources-overlay" id="resourcesOverlay" onclick="closeResourcesIfBg(event)">
+  <div class="resources-panel" id="resourcesPanel">
+    <div class="resources-panel-header">
+      <h3>⚙️ Suivi du cours</h3>
+      <button class="resources-panel-close" onclick="closeResources()">✕</button>
+    </div>
+    <div class="resources-panel-body">
+      <div class="res-tabs">
+        <button class="res-tab active" id="resTab-docs" onclick="switchResTab('docs')">📄 Documents</button>
+        <button class="res-tab" id="resTab-programme" onclick="switchResTab('programme')">📋 Programme</button>
+      </div>
+      <div class="res-tab-content active" id="resTabContent-docs" id="resourcesPanelBody"></div>
+      <div class="res-tab-content" id="resTabContent-programme"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PHOTO OVERLAY ─── -->
+
+
+<script>
+// ══════════════════════════════════════════════════
+//  KOALA SVG MASCOT
+// ══════════════════════════════════════════════════
+function getKoalaSVG(size, mood) {
+  // mood: 'normal' | 'happy' | 'star'
+  const s = size || 90;
+  const starBurst = mood === 'star' ? `
+    <circle cx="68" cy="18" r="10" fill="#fdcb6e" opacity="0.8"/>
+    <text x="68" y="22" text-anchor="middle" font-size="12">⭐</text>` : '';
+  const happyMouth = mood === 'happy' || mood === 'star' ? `
+    <path d="M38 60 Q45 68 52 60" stroke="#4a4a4a" stroke-width="2" fill="none" stroke-linecap="round"/>` : `
+    <path d="M38 60 Q45 65 52 60" stroke="#4a4a4a" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 90 95" xmlns="http://www.w3.org/2000/svg">
+    <!-- Body -->
+    <ellipse cx="45" cy="72" rx="26" ry="20" fill="#8a9bb3"/>
+    <!-- Left ear -->
+    <ellipse cx="17" cy="30" rx="13" ry="13" fill="#7a8fa8"/>
+    <ellipse cx="17" cy="30" rx="8" ry="8" fill="#c9b8d4"/>
+    <!-- Right ear -->
+    <ellipse cx="73" cy="30" rx="13" ry="13" fill="#7a8fa8"/>
+    <ellipse cx="73" cy="30" rx="8" ry="8" fill="#c9b8d4"/>
+    <!-- Head -->
+    <ellipse cx="45" cy="45" rx="26" ry="25" fill="#9aafc4"/>
+    <!-- Eyes -->
+    <circle cx="36" cy="42" r="6" fill="white"/>
+    <circle cx="54" cy="42" r="6" fill="white"/>
+    <circle cx="37" cy="43" r="3.5" fill="#2d2d2d"/>
+    <circle cx="55" cy="43" r="3.5" fill="#2d2d2d"/>
+    <!-- Eye shine -->
+    <circle cx="38.5" cy="41.5" r="1.2" fill="white"/>
+    <circle cx="56.5" cy="41.5" r="1.2" fill="white"/>
+    <!-- Nose -->
+    <ellipse cx="45" cy="53" rx="7" ry="5" fill="#5a4a7c"/>
+    <ellipse cx="45" cy="52" rx="5" ry="3" fill="#7a6a9c"/>
+    <!-- Mouth -->
+    ${happyMouth}
+    <!-- Belly -->
+    <ellipse cx="45" cy="78" rx="14" ry="10" fill="#b8c9d8"/>
+    ${starBurst}
+  </svg>`;
+}
+
+// Draw koala on home screen
+document.getElementById('koalaHero').innerHTML = getKoalaSVG(80, 'normal');
+
+// ══════════════════════════════════════════════════
+//  DATA — All course content
+// ══════════════════════════════════════════════════
+// Photos des documents de cours (réutilisées dans les résumés, quiz et aides)
+const IMG = {};
+
+
+// ══════════════════════════════════════════════════
+//  RÉGLAGES DE L'ÉLÈVE — le seul endroit à modifier
+// ══════════════════════════════════════════════════
+const CONFIG = { prenom: "Maya" };   // prénom de l'élève
+document.getElementById('koalaHello').innerHTML = CONFIG.prenom
+  ? 'Coucou <span>' + CONFIG.prenom + '</span> 👋 Prête à briller ?'
+  : 'Coucou 👋 Prête à briller ?';
+
+const DATA = {
+  francais: {
+    emoji: "📖",
+    name: "Français",
+    color: "#d6336c",
+    chapters: [
+    ]
+  },
+  maths: {
+    emoji: "🔢",
+    name: "Maths",
+    color: "#2f9e44",
+    chapters: [
+    ]
+  },
+  histoire: {
+    emoji: "🏛️",
+    name: "Histoire",
+    color: "#1c7ed6",
+    chapters: [
+    ]
+  },
+  geographie: {
+    emoji: "🌍",
+    name: "Géographie",
+    color: "#0c8599",
+    chapters: [
+    ]
+  },
+  sciences: {
+    emoji: "🔬",
+    name: "Sciences",
+    color: "#74a800",
+    chapters: [
+    ]
+  },
+  anglais: {
+    emoji: "🇬🇧",
+    name: "Anglais",
+    color: "#7048e8",
+    chapters: [
+    ]
+  },
+  emc: {
+    emoji: "🤝",
+    name: "EMC",
+    color: "#e8590c",
+    chapters: [
+    ]
+  },
+  arts: {
+    emoji: "🎨",
+    name: "Arts",
+    color: "#c2255c",
+    chapters: [
+    ]
+  },
+};
+
+// ══════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════
+
+// Grille des matières : générée depuis DATA (le compteur est toujours juste)
+(function buildSubjectGrid() {
+  const colors = ['blue','purple','green','orange','teal','pink'];
+  const grid = document.getElementById('subjectGrid');
+  grid.innerHTML = Object.entries(DATA).map(([id, sj], i) => {
+    const n = sj.chapters.length;
+    const label = n === 0 ? 'bientôt' : (n + (n > 1 ? ' chapitres' : ' chapitre'));
+    return `<div class="subject-card" data-color="${colors[i % colors.length]}" onclick="openSubject('${id}')">
+      <span class="emoji">${sj.emoji}</span><div class="name">${sj.name}</div><div class="count">${label}</div></div>`;
+  }).join('');
+})();
+
+let navStack = ['subjects'];
+let currentSubject = null;
+let currentChapterData = null;
+let currentChapter = null;
+let currentDevoirId = null;
+
+function showScreen(id) {
+  if (id !== 'summary') stopTTS();
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  const backBtn = document.getElementById('backBtn');
+  backBtn.style.display = id === 'subjects' ? 'none' : 'flex';
+  window.scrollTo(0, 0);
+}
+
+function goBack() {
+  navStack.pop();
+  const prev = navStack[navStack.length - 1];
+  if (prev === 'subjects') {
+    document.getElementById('headerSub').textContent = 'Choisis ta matière !';
+    showScreen('subjects');
+  } else if (prev === 'chapters') {
+    openSubject(currentSubject, true);
+  } else if (prev === 'activities') {
+    openChapter(currentSubject, currentChapter, true);
+  } else if (prev === 'revision') {
+    openRevisionSessions(currentDevoirId, true);
+  } else if (prev === 'aide') {
+    openAideDevoir(currentDevoirId, true);
+  }
+}
+
+function openSubject(subjectId, isBack) {
+  currentSubject = subjectId;
+  const subj = DATA[subjectId];
+  if (!isBack) navStack.push('chapters');
+
+  document.getElementById('chapterTitle').innerHTML =
+    `<span class="emoji">${subj.emoji}</span><h2>${subj.name}</h2><div class="sub">Choisis un chapitre</div>`;
+  document.getElementById('headerSub').textContent = subj.name;
+
+  const list = document.getElementById('chapterList');
+  list.innerHTML = '';
+  if (subj.chapters.length === 0) { list.innerHTML = '<div class="empty-chapters">📭<br>Les cours de cette matière arrivent bientôt !</div>'; }
+  let lastGroup = null;
+  subj.chapters.forEach(ch => {
+    if (ch.group && ch.group !== lastGroup) {
+      lastGroup = ch.group;
+      const header = document.createElement('div');
+      header.className = 'chapter-group-header';
+      header.textContent = ch.group;
+      list.appendChild(header);
+    } else if (!ch.group) {
+      lastGroup = null;
+    }
+    const div = document.createElement('div');
+    div.className = 'chapter-item' + (ch.group ? ' chapter-item--grouped' : '');
+    div.style.borderLeftColor = subj.color;
+    div.innerHTML = `<div class="ch-title">${ch.title}</div><div class="ch-desc">${ch.desc}</div>`;
+    div.onclick = () => openChapter(subjectId, ch.id);
+    list.appendChild(div);
+  });
+  showScreen('chapters');
+}
+
+function openChapter(subjectId, chapterId, isBack) {
+  currentSubject = subjectId;
+  currentChapter = chapterId;
+  if (!isBack) navStack.push('activities');
+
+  const subj = DATA[subjectId];
+  const ch = subj.chapters.find(c => c.id === chapterId);
+  document.getElementById('activityTitle').innerHTML =
+    `<span class="emoji">${subj.emoji}</span><h2>${ch.title}</h2><div class="sub">Que veux-tu faire ?</div>`;
+  document.getElementById('headerSub').textContent = ch.title;
+
+
+  showScreen('activities');
+}
+
+
+// ══════════════════════════════════════════════════
+//  ACTIVITIES
+// ══════════════════════════════════════════════════
+function startActivity(type, mode) {
+  navStack.push(type);
+  const subj = DATA[currentSubject];
+  const ch = subj.chapters.find(c => c.id === currentChapter);
+
+  if (type === 'quiz') {
+    if (ch.bossQuiz && !mode) {
+      showQuizModeSelector(ch);
+    } else if (mode === 'boss') {
+      startBossQuiz(ch);
+    } else {
+      startQuiz(ch);
+    }
+  }
+  else if (type === 'flashcards') startFlashcards(ch);
+  else if (type === 'summary') startSummary(ch);
+  else if (type === 'mindmap') startMindmap(ch);
+}
+
+function showQuizModeSelector(ch) {
+  showScreen('quiz');
+  const container = document.getElementById('quizContainer');
+  container.innerHTML = `
+    <div style="text-align:center;padding:24px 16px">
+      <div style="font-size:48px;margin-bottom:12px">${ch.spelling ? (ch.lang === 'fr' ? '✍️' : '🐝') : '⚗️'}</div>
+      <div style="font-size:20px;font-weight:700;margin-bottom:6px">${ch.title}</div>
+      <div style="font-size:14px;color:var(--text2);margin-bottom:28px">Choisis ton mode !</div>
+      <div onclick="startQuiz(DATA[currentSubject].chapters.find(c=>c.id===currentChapter))"
+        style="background:var(--card);border:2px solid var(--correct);border-radius:16px;padding:18px;margin-bottom:14px;cursor:pointer;text-align:left">
+        <div style="font-size:26px;margin-bottom:6px">🐨 Mode Koala</div>
+        <div style="font-weight:700;color:var(--correct);margin-bottom:4px">Version entraînement</div>
+        <div style="font-size:13px;color:var(--text2)">4 propositions à chaque question — tu choisis la bonne réponse</div>
+      </div>
+      <div onclick="startBossQuiz(DATA[currentSubject].chapters.find(c=>c.id===currentChapter))"
+        style="background:var(--card);border:2px solid #e17055;border-radius:16px;padding:18px;cursor:pointer;text-align:left">
+        <div style="font-size:26px;margin-bottom:6px">${ch.spelling ? (ch.lang === 'fr' ? '✍️ Dictée' : '🐝 Spelling Bee') : '💀 Mode Boss'}</div>
+        <div style="font-weight:700;color:#e17055;margin-bottom:4px">Version défi !</div>
+        <div style="font-size:13px;color:var(--text2)">${ch.spelling ? (ch.lang === 'fr' ? 'Tu lis un indice, tu peux écouter le mot, et tu l\'écris sans faute !' : 'Tu vois une image… et tu écris le mot en anglais, lettre par lettre, sans faute !') : 'Tu vois le schéma… et tu dois retrouver le nom tout seul !'}</div>
+      </div>
+    </div>`;
+}
+
+// ─── QUIZ ───
+let quizState = {};
+
+const ENCOURAGE_CORRECT = [
+  { emoji: '🎉', text: 'Bravo !' },
+  { emoji: '⭐', text: 'Génial !' },
+  { emoji: '🔥', text: 'En feu !' },
+  { emoji: '💪', text: 'Trop fort !' },
+  { emoji: '🌟', text: 'Parfait !' },
+  { emoji: '🏅', text: 'Champion !' },
+  { emoji: '👏', text: 'Bien joué !' },
+  { emoji: '🚀', text: 'Tu gères !' },
+];
+const ENCOURAGE_WRONG = [
+  { emoji: '❌', text: "C'est comme ça qu'on apprend !" },
+  { emoji: '❌', text: "Raté ! Lis bien l'explication 👇" },
+  { emoji: '❌', text: "Pas cette fois ! À retenir." },
+  { emoji: '❌', text: "Erreur ! La prochaine, c'est la bonne." },
+  { emoji: '❌', text: "Pas bon ! Regarde bien la bonne réponse." },
+  { emoji: '❌', text: "Raté ! Ça rentrera avec la répétition." },
+];
+
+function startQuiz(ch) {
+  const questions = [...ch.quiz].sort(() => Math.random() - 0.5);
+  quizState = { questions, current: 0, score: 0, results: [], recallChapters: [ch] };
+  showQuizQuestion();
+  showScreen('quiz');
+}
+
+// Rejoue le quiz en cours (même questions, nouvel ordre) — utilisé en
+// mode révision pour refaire une séance sans en changer le contenu.
+function restartCurrentQuiz() {
+  quizState.questions = shuffleArr(quizState.questions);
+  quizState.current = 0;
+  quizState.score = 0;
+  quizState.results = [];
+  showQuizQuestion();
+}
+
+function backToRevisionSessions() {
+  const meta = quizState.revisionMeta || quizState.evalTestMeta;
+  const devoirId = meta ? meta.devoirId : null;
+  if (navStack[navStack.length - 1] === 'quiz') navStack.pop();
+  if (devoirId) openRevisionSessions(devoirId, true);
+}
+
+// ─── MODE BOSS ───
+let bossState = {};
+
+// Distance de Levenshtein (tolérance orthographique)
+function levenshtein(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({length: m+1}, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++)
+    for (let j = 1; j <= n; j++)
+      dp[i][j] = a[i-1] === b[j-1] ? dp[i-1][j-1]
+        : 1 + Math.min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1]);
+  return dp[m][n];
+}
+
+function normalize(s) {
+  return s.toLowerCase().trim()
+    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9 ]/g, '');
+}
+
+// Transforme un mot ou un nom en « ce qu'on entend » : deux écritures qui se prononcent
+// pareil donnent la même clé (fiole / fyol / phiolle, bécher / béché / béchet…).
+const MOTS_VIDES = ['le', 'la', 'les', 'l', 'un', 'une', 'des', 'du', 'de', 'd', 'a', 'au', 'aux', 'c', 'est'];
+function sonsDuMot(w) {
+  w = w.replace(/w/g, 'v').replace(/ill(?=[aeiouy])/g, 'i').replace(/[ae]y(?=[aeiou])/g, 'ei').replace(/(.)\1+/g, '$1')
+    .replace(/ph/g, 'f').replace(/qu?/g, 'k').replace(/ck/g, 'k')
+    .replace(/sch|sh|ch/g, 'X')
+    .replace(/c(?=[eiy])/g, 's').replace(/c/g, 'k')
+    .replace(/ge(?=[aou])/g, 'j').replace(/g(?=[eiy])/g, 'j').replace(/gu(?=[eiy])/g, 'g')
+    .replace(/h/g, '')
+    .replace(/eau|au/g, 'o').replace(/oi|oy|oa/g, 'wa').replace(/ou/g, 'u')
+    .replace(/(ain|ein|aim|in|im|yn|ym)(?![aeiouy])/g, '1')
+    .replace(/(an|am|en|em)(?![aeiouy])/g, '2')
+    .replace(/(on|om)(?![aeiouy])/g, '3')
+    .replace(/ai|ei|ey|ay/g, 'e').replace(/y/g, 'i')
+    .replace(/x/g, 'ks').replace(/z/g, 's')
+    .replace(/(.)\1+/g, '$1');
+  // lettres finales muettes (e, s, t, d, p) : pluriels, « pied », « plat »… puis -er / -ez prononcés « é »
+  const finales = x => { while (x.length > 2 && /[estdp]$/.test(x)) x = x.slice(0, -1); return x; };
+  w = finales(w).replace(/e[rs]$/, 'e');
+  return finales(w);
+}
+function phonetique(s) {
+  const t = s.toLowerCase().trim().replace(/ç/g, 's').replace(/œ/g, 'e')
+    .normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]+/g, ' ').trim();
+  const mots = t.split(' ').filter(m => m && !MOTS_VIDES.includes(m));
+  return mots.map(sonsDuMot).join('');
+}
+function memeSon(a, b) {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const n = Math.max(a.length, b.length);
+  const tolerance = n <= 4 ? 0 : n <= 6 ? 1 : n <= 9 ? 2 : 3;
+  if (levenshtein(a, b) <= tolerance) return true;
+  // Dernier recours pour les noms longs : mêmes consonnes dans le même ordre (erlène-maillère = erlenmeyer)
+  const squelette = x => x.replace(/[123]/g, 'n').replace(/[aeiouw]/g, '');
+  const sa = squelette(a), sb = squelette(b);
+  return sa.length >= 4 && sa === sb;
+}
+
+// Renvoie 'exact' (bon nom, même mal orthographié), 'partiel' (premier mot seulement) ou false
+function bossCheckAnswer(input, item) {
+  const inp = normalize(input);
+  if (!inp) return false;
+  const formes = [item.label, ...item.accept];
+  for (const acc of formes) {
+    const ref = normalize(acc);
+    if (inp === ref) return 'exact';
+    // Tolérance : 1 erreur par tranche de 5 caractères (max 3)
+    const maxDist = Math.min(3, Math.floor(ref.length / 5));
+    if (levenshtein(inp, ref) <= maxDist) return 'exact';
+    // Même chose si les mots ont été collés (« tubaessai »)
+    if (ref.includes(' ') && levenshtein(inp.replace(/ /g, ''), ref.replace(/ /g, '')) <= maxDist) return 'exact';
+  }
+  const son = phonetique(input);
+  // Les formes courtes de la liste (ex. « éprouvette » seule) restent comparées en dernier
+  if (memeSon(son, phonetique(item.label))) return 'exact';
+  const mots = normalize(item.label).split(' ').filter(m => m && !MOTS_VIDES.includes(m));
+  if (mots.length > 1 && son === phonetique(mots[0])) return 'partiel';
+  for (const acc of item.accept) if (memeSon(son, phonetique(acc))) return 'exact';
+  return false;
+}
+
+// Spelling Bee : ici l'orthographe est le but de l'exercice, donc elle doit être exacte
+// (majuscules, espaces et tirets ne comptent pas). 'son' = bon mot mais mal écrit.
+function spellingCheck(input, item) {
+  const ch = DATA[currentSubject].chapters.find(c => c.id === currentChapter) || {};
+  const fr = ch.lang === 'fr';
+  const net = fr ? (x => x.toLowerCase().normalize('NFC').replace(/[^a-zàâäçéèêëîïôöùûüÿœæ]/g, '')) : (x => x.toLowerCase().replace(/[^a-z]/g, ''));
+  const sansAccent = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const inp = net(input);
+  const formes = [item.label, ...(item.accept || [])];
+  if (formes.some(f => net(f) === inp)) return 'exact';
+  // Un autre mot de la liste, bien écrit (thirty pour thirteen) : ce n'est pas une faute d'orthographe
+  const tous = ch.bossQuiz || [];
+  if (tous.some(o => net(o.label) === inp)) return false;
+  if (fr && formes.some(f => sansAccent(net(f)) === sansAccent(inp))) return 'son';
+  if (formes.some(f => memeSon(phonetique(input), phonetique(f)) || levenshtein(sansAccent(inp), sansAccent(net(f))) <= 2)) return 'son';
+  return false;
+}
+
+// Dictée : lit un mot à voix haute (voix française du téléphone)
+function parler(mot) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(mot);
+    u.lang = /^[a-z' ]+$/i.test(mot) && window.__enParler ? 'en-GB' : 'fr-FR';
+    u.rate = 0.8;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function startBossQuiz(ch) {
+  let items = [...ch.bossQuiz].sort(() => Math.random() - 0.5);
+  // Spelling Bee : 15 mots tirés au hasard à chaque partie, orthographe exacte exigée
+  if (ch.spelling) items = items.slice(0, ch.lang === 'fr' ? 12 : 15);
+  bossState = { items, current: 0, score: 0, results: [], spelling: !!ch.spelling, lang: ch.lang || 'en' };
+  showBossQuestion();
+  showScreen('quiz');
+}
+
+function showBossQuestion() {
+  const { items, current, score } = bossState;
+  const container = document.getElementById('quizContainer');
+
+  if (current >= items.length) {
+    const pct = Math.round((score / items.length) * 100);
+    const noteSur20 = Math.round((score / items.length) * 20);
+    const colorNote = noteSur20 >= 14 ? 'var(--correct)' : noteSur20 >= 10 ? 'var(--yellow)' : 'var(--wrong)';
+    let emoji, msg, sub;
+    if (bossState.spelling && bossState.lang === 'fr') {
+      if (pct >= 90) { emoji = '✍️'; msg = 'Dictée parfaite !'; sub = 'Presque aucune faute : tu es prêt pour la dictée !'; }
+      else if (pct >= 70) { emoji = '🔥'; msg = 'Très bien !'; sub = 'Rejoue : les mots sont tirés au hasard à chaque partie.'; }
+      else if (pct >= 50) { emoji = '💪'; msg = 'Continue !'; sub = 'Relis les astuces du résumé (lettres muettes, famille du mot), puis rejoue.'; }
+      else { emoji = '📖'; msg = 'Relis le résumé !'; sub = 'Regarde les mots et leurs astuces, écris-les à la main, puis réessaie.'; }
+    } else if (bossState.spelling) {
+      if (pct >= 90) { emoji = '🐝'; msg = 'Spelling champion!'; sub = 'Presque aucune faute : tu es prêt pour le Spelling Bee !'; }
+      else if (pct >= 70) { emoji = '🔥'; msg = 'Well done!'; sub = 'Rejoue : 15 nouveaux mots sont tirés au hasard à chaque partie.'; }
+      else if (pct >= 50) { emoji = '💪'; msg = 'Keep going!'; sub = 'Relis les mots ratés dans le résumé, puis rejoue.'; }
+      else { emoji = '📖'; msg = 'Relis les listes !'; sub = 'Regarde le résumé, épelle les mots à voix haute, puis réessaie.'; }
+    } else if (pct >= 90) { emoji = '💀'; msg = 'BOSS vaincu !'; sub = 'Tu connais tout le matériel par cœur, incroyable !'; }
+    else if (pct >= 70) { emoji = '🔥'; msg = 'Presque boss !'; sub = 'Encore un peu d\'entraînement et tu les auras tous !'; }
+    else if (pct >= 50) { emoji = '💪'; msg = 'Pas mal !'; sub = 'Continue à t\'entraîner, ça vient !'; }
+    else { emoji = '📖'; msg = 'Révise le résumé !'; sub = 'Regarde les schémas et réessaie, tu vas progresser !'; }
+    container.innerHTML = `
+      <div class="quiz-koala">${getKoalaSVG(60, pct >= 70 ? 'star' : 'happy')}</div>
+      <div class="quiz-score">
+        <div class="big">${emoji}</div>
+        <div class="big" style="color:${colorNote}">${noteSur20}<span style="font-size:36px;color:var(--text2)">/20</span></div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${items.length}</div>
+        <div class="msg">${msg}</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:8px">${sub}</div>
+        <button class="quiz-restart" onclick="startBossQuiz(DATA[currentSubject].chapters.find(c=>c.id===currentChapter))">Recommencer 💀</button>
+        <button class="quiz-restart" style="background:var(--card);margin-top:10px" onclick="showQuizModeSelector(DATA[currentSubject].chapters.find(c=>c.id===currentChapter))">⬅️ Choisir le mode</button>
+      </div>`;
+    return;
+  }
+
+  const item = items[current];
+  const progress = (current / items.length) * 100;
+  const dots = items.map((_, i) => {
+    let cls = 'streak-dot';
+    if (i < bossState.results.length) cls += bossState.results[i] ? ' lit' : ' miss';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progress}%"></div></div>
+    <div class="streak-bar">${dots}</div>
+    <div class="quiz-question-num" style="color:#e17055">${bossState.spelling ? (bossState.lang === 'fr' ? '✍️ Dictée' : '🐝 Spelling Bee') : '💀 Mode Boss'} — ${current + 1} / ${items.length}</div>
+    <div style="text-align:center;margin:20px 0">
+      <div style="max-width:100%;margin:0 auto">${item.img || item.emoji || ''}</div>
+    </div>
+    <div class="quiz-question" style="font-size:16px">${bossState.spelling ? (bossState.lang === 'fr' ? 'Lis l\'indice (ou clique sur 🔊) et écris le mot, sans faute :' : 'Écris ce mot en anglais, sans faute :') : "Comment s'appelle cet instrument de laboratoire ?"}</div>
+    <div id="bossInputZone" style="margin:16px 0">
+      <input id="bossInput" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+        placeholder="${bossState.spelling ? (bossState.lang === 'fr' ? 'Écris le mot…' : 'Type the word…') : 'Tape le nom…'}" autocapitalize="off"
+        style="width:100%;padding:14px;border-radius:12px;border:2px solid var(--border);background:var(--bg);color:var(--text);font-size:16px;box-sizing:border-box;outline:none"
+        onkeydown="if(event.key==='Enter')bossValidate()"
+      />
+      <button onclick="bossValidate()"
+        style="width:100%;margin-top:10px;padding:14px;border-radius:12px;border:none;background:#e17055;color:#fff;font-size:16px;font-weight:700;cursor:pointer">
+        Valider ✓
+      </button>
+    </div>
+    <div class="quiz-explanation" id="bossExplanation" style="display:none">💡 La réponse : <strong>${item.label}</strong></div>
+    <button class="quiz-next" id="bossNext" onclick="bossNext()" style="display:none">Suivant →</button>`;
+
+  setTimeout(() => {
+    const inp = document.getElementById('bossInput');
+    if (inp) inp.focus();
+  }, 100);
+}
+
+function bossValidate() {
+  const item = bossState.items[bossState.current];
+  const inp = document.getElementById('bossInput');
+  if (!inp) return;
+  const val = inp.value.trim();
+  if (!val) return;
+
+  const verdict = bossState.spelling ? spellingCheck(val, item) : bossCheckAnswer(val, item);
+  const isCorrect = verdict === 'exact' || verdict === 'partiel';
+  bossState.results.push(isCorrect);
+  if (isCorrect) bossState.score++;
+
+  // Feedback visuel
+  inp.disabled = true;
+  inp.style.border = `2px solid ${isCorrect ? 'var(--correct)' : 'var(--wrong)'}`;
+  inp.style.background = isCorrect ? 'rgba(0,184,148,0.15)' : 'rgba(233,69,96,0.15)';
+
+  const validateBtn = inp.nextElementSibling;
+  if (validateBtn) validateBtn.style.display = 'none';
+
+  // Afficher l'explication et le bouton suivant
+  const exp = document.getElementById('bossExplanation');
+  if (exp) {
+    exp.style.display = 'block';
+    const ecrit = val.replace(/</g, '&lt;');
+    if (bossState.spelling) {
+      const lettres = item.label.toUpperCase().split('').map(c => c === ' ' ? '&nbsp;·&nbsp;' : c).join('-').replace(/-(&nbsp;·&nbsp;)-/g, '$1');
+      exp.innerHTML = isCorrect
+        ? `${bossState.lang === 'fr' ? '✅ Bravo !' : '✅ Perfect!'} <strong>${item.label}</strong> — épelle-le maintenant à voix haute : <strong>${lettres}</strong>`
+        : (verdict === 'son'
+          ? `❌ ${bossState.lang === 'fr' ? "C'est le bon mot, mais attention aux accents et aux lettres muettes." : "C'est le bon mot, mais pas la bonne orthographe."}<br>Tu as écrit : <em>${ecrit}</em><br>Ça s'écrit : <strong>${item.label}</strong> → <strong>${lettres}</strong>`
+          : `❌ Le mot attendu : <strong>${item.label}</strong> → <strong>${lettres}</strong><br>Tu as écrit : <em>${ecrit}</em>`);
+    } else if (verdict === 'partiel') {
+      exp.innerHTML = `✅ Oui ! Le nom complet est <strong>${item.label}</strong>.`;
+    } else if (isCorrect && normalize(val) !== normalize(item.label)) {
+      exp.innerHTML = `✅ Bravo, c'est ça ! Ça s'écrit : <strong>${item.label}</strong>`;
+    } else if (isCorrect) {
+      exp.innerHTML = `✅ Bravo ! C'est bien <strong>${item.label}</strong> !`;
+    } else {
+      exp.innerHTML = `❌ C'était <strong>${item.label}</strong>. Tu as écrit : <em>${ecrit || '(rien)'}</em>`;
+    }
+  }
+  const nextBtn = document.getElementById('bossNext');
+  if (nextBtn) nextBtn.style.display = 'block';
+
+  showEncouragement(isCorrect);
+}
+
+function bossNext() {
+  bossState.current++;
+  showBossQuestion();
+}
+
+
+// ── Rappel visuel avant le quiz : on montre 5 secondes les images du cours (une fois par chapitre et par ouverture)
+const recallSeen = new Set();
+function findChaptersByIds(ids) {
+  const out = [];
+  ids.forEach(id => { for (const k of Object.keys(DATA)) { const c = DATA[k].chapters.find(x => x.id === id); if (c) { out.push(c); break; } } });
+  return out;
+}
+function recallImages(chs) {
+  const imgs = [];
+  (chs || []).forEach(ch => {
+    const re = /<img[^>]+src="([^"]+)"[^>]*>/g; let m; const html = ch.summary || '';
+    while ((m = re.exec(html)) && imgs.length < 3) { if (!imgs.some(i => i.src === m[1])) imgs.push({ src: m[1], title: ch.title }); }
+  });
+  return imgs;
+}
+function recallGo() { quizState.recallDone = true; showQuizQuestion(); }
+function showRecallIfNeeded(container) {
+  if (quizState.current !== 0 || quizState.recallDone || quizState.score !== 0) return false;
+  const chs = quizState.recallChapters || [];
+  const key = chs.map(c => c.id).join('|');
+  if (!key || recallSeen.has(key)) return false;
+  const imgs = recallImages(chs);
+  if (!imgs.length) return false;
+  recallSeen.add(key);
+  container.innerHTML = `<div style="padding:6px 0 10px">
+    <div style="font-size:22px;font-weight:800;margin-bottom:6px">👀 Regarde bien</div>
+    <div style="font-size:15px;opacity:.85;margin-bottom:10px">Prends 5 secondes pour regarder ces images. Ensuite, on commence les questions.</div>
+    <div style="height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin-bottom:10px"><div id="recallBar" style="height:100%;width:100%;background:var(--yellow);transition:width 5s linear"></div></div>
+    ${imgs.map(i => `<img alt="${i.title}" src="${i.src}" style="display:block;width:100%;max-width:420px;margin:8px auto;border-radius:10px;border:1px solid rgba(255,255,255,.15)">`).join('')}
+    <button class="quiz-restart" onclick="recallGo()">Je suis prêt ✅</button></div>`;
+  setTimeout(() => { const b = document.getElementById('recallBar'); if (b) b.style.width = '0%'; }, 50);
+  return true;
+}
+
+function showQuizQuestion() {
+  const { questions, current, score } = quizState;
+  const container = document.getElementById('quizContainer');
+  if (showRecallIfNeeded(container)) return;
+
+  if (current >= questions.length) {
+    const pct = Math.round((score / questions.length) * 100);
+    const noteSur20 = Math.round((score / questions.length) * 20);
+    const colorNote = noteSur20 >= 14 ? 'var(--correct)' : noteSur20 >= 10 ? 'var(--yellow)' : 'var(--wrong)';
+    let emoji, msg, sub;
+    if (pct >= 90) {
+      emoji = '🏆'; msg = 'Champion !'; sub = 'Tu gères grave, bravo !';
+    } else if (pct >= 70) {
+      emoji = '🌟'; msg = 'Super boulot !'; sub = 'Tu connais bien ton cours, continue comme ça !';
+    } else if (pct >= 50) {
+      emoji = '💪'; msg = 'Bien joué !'; sub = "Tu progresses à chaque essai, c'est ça qui compte !";
+    } else if (pct >= 30) {
+      emoji = '🚀'; msg = "C'est un bon début !"; sub = 'À chaque quiz tu apprends quelque chose de nouveau !';
+    } else {
+      emoji = '📖'; msg = "T'inquiète pas !"; sub = 'Relis le résumé et réessaie, tu vas voir la différence !';
+    }
+    if (quizState.revisionMeta) {
+      markSessionDone(quizState.revisionMeta.devoirId, quizState.revisionMeta.sessionIndex);
+    }
+    if (quizState.evalTestMeta) {
+      try { localStorage.setItem(`evalTest_${quizState.evalTestMeta.devoirId}`, 'true'); } catch(e) {}
+    }
+    const isEvalTest = !!quizState.evalTestMeta;
+    const restartBtn = quizState.revisionMeta
+      ? `<button class="quiz-restart" onclick="restartCurrentQuiz()">Refaire cette séance 🔄</button>
+         <button class="quiz-restart" style="background:var(--card);margin-top:10px" onclick="backToRevisionSessions()">⬅️ Retour aux séances</button>`
+      : isEvalTest
+      ? `<button class="quiz-restart" onclick="restartCurrentQuiz()">Refaire le test 🔄</button>
+         <button class="quiz-restart" style="background:var(--card);margin-top:10px" onclick="backToRevisionSessions()">⬅️ Retour aux révisions</button>`
+      : `<button class="quiz-restart" onclick="startActivity('quiz')">Recommencer 🔄</button>`;
+    const metaLabel = quizState.revisionMeta
+      ? `<div style="font-size:13px;color:var(--yellow);margin-top:6px;font-weight:700">✓ ${quizState.revisionMeta.label} terminée</div>`
+      : isEvalTest
+      ? `<div style="font-size:13px;color:#ff7675;margin-top:6px;font-weight:700">🧪 Test d'évaluation terminé</div>`
+      : '';
+    container.innerHTML = `
+      <div class="quiz-koala">${getKoalaSVG(60, pct >= 70 ? 'star' : 'happy')}</div>
+      <div class="quiz-score">
+        <div class="big">${emoji}</div>
+        <div class="big" style="color:${colorNote}">${noteSur20}<span style="font-size:36px;color:var(--text2)">/20</span></div>
+        <div style="font-size:13px;color:var(--text2);margin-top:4px">${score} bonne${score > 1 ? 's' : ''} réponse${score > 1 ? 's' : ''} sur ${questions.length}</div>
+        <div class="msg">${msg}</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:8px">${sub}</div>
+        ${metaLabel}
+        ${restartBtn}
+      </div>`;
+    return;
+  }
+
+  const q = questions[current];
+  const progress = (current / questions.length) * 100;
+
+  const dots = questions.map((_, i) => {
+    let cls = 'streak-dot';
+    if (i < quizState.results.length) cls += quizState.results[i] ? ' lit' : ' miss';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+
+  container.innerHTML = `
+    <div class="quiz-progress"><div class="quiz-progress-bar" style="width:${progress}%"></div></div>
+    <div class="streak-bar">${dots}</div>
+    <div class="quiz-question-num">Question ${current + 1} / ${questions.length}</div>
+    <div class="quiz-question">${q.q}</div>
+    <div id="quizOptions"></div>
+    <div class="quiz-explanation" id="quizExplanation">💡 ${q.explanation}</div>
+    <button class="quiz-next" id="quizNext" onclick="nextQuizQuestion()">Suivant →</button>`;
+
+  const optDiv = document.getElementById('quizOptions');
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'quiz-option';
+    btn.textContent = opt;
+    btn.onclick = () => selectOption(i, q.correct);
+    optDiv.appendChild(btn);
+  });
+}
+
+function showEncouragement(isCorrect) {
+  const pool = isCorrect ? ENCOURAGE_CORRECT : ENCOURAGE_WRONG;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  let toast = document.getElementById('encourageToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'encourageToast';
+    toast.className = 'encourage-toast';
+    document.body.appendChild(toast);
+  }
+  toast.innerHTML = `<span class="toast-emoji">${pick.emoji}</span>${pick.text}`;
+  toast.classList.toggle('wrong-toast', !isCorrect);
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 1200);
+}
+
+function selectOption(selected, correct) {
+  const options = document.querySelectorAll('.quiz-option');
+  options.forEach((opt, i) => {
+    opt.classList.add('disabled');
+    if (i === correct) opt.classList.add('correct');
+    if (i === selected && i !== correct) opt.classList.add('wrong');
+  });
+
+  const isCorrect = selected === correct;
+  if (isCorrect) quizState.score++;
+  showEncouragement(isCorrect);
+
+  if (quizState.results) quizState.results.push(isCorrect);
+  const dots = document.querySelectorAll('.streak-dot');
+  if (dots[quizState.current]) {
+    dots[quizState.current].classList.add(isCorrect ? 'lit' : 'miss');
+  }
+
+  document.getElementById('quizExplanation').style.display = 'block';
+  document.getElementById('quizNext').style.display = 'block';
+}
+
+function nextQuizQuestion() {
+  quizState.current++;
+  showQuizQuestion();
+}
+
+// ─── FLASHCARDS ───
+let flashState = {};
+
+function startFlashcards(ch) {
+  const cards = [...ch.flashcards].sort(() => Math.random() - 0.5);
+  flashState = { cards, current: 0, flipped: false, review: [], mastered: [] };
+  showFlashcard();
+  showScreen('flashcards');
+}
+
+function showFlashcard() {
+  const { cards, current } = flashState;
+
+  if (current >= cards.length) {
+    // End screen
+    const container = document.getElementById('flashcardContainer');
+    const judgeDiv = document.getElementById('flashJudge');
+    judgeDiv.style.display = 'none';
+    const m = flashState.mastered.length;
+    const r = flashState.review.length;
+    container.innerHTML = `
+      <div class="quiz-koala">${getKoalaSVG(60, m > r ? 'star' : 'happy')}</div>
+      <div class="quiz-score">
+        <div class="big">🃏</div>
+        <div style="font-size:22px;font-weight:800;margin:10px 0">Flashcards terminées !</div>
+        <div style="margin:8px 0"><span style="color:var(--correct);font-size:18px;font-weight:700">✅ ${m} maîtrisée${m>1?'s':''}</span></div>
+        <div style="margin:8px 0"><span style="color:var(--wrong);font-size:18px;font-weight:700">🔄 ${r} à revoir${r>1?'':''}</span></div>
+        ${r > 0 ? `<button class="quiz-restart" onclick="restartReview()">Revoir les ${r} carte${r>1?'s':''} 🔄</button>` : ''}
+        <button class="quiz-restart" style="background:var(--purple);margin-top:10px" onclick="startActivity('flashcards')">Tout recommencer</button>
+      </div>`;
+    return;
+  }
+
+  const card = cards[current];
+  flashState.flipped = false;
+  const container = document.getElementById('flashcardContainer');
+  const judgeDiv = document.getElementById('flashJudge');
+
+  container.innerHTML = `
+    <div class="flashcard-counter">${current + 1} / ${cards.length}</div>
+    <div class="flashcard" id="flashcard" onclick="flipCard()">
+      <div class="face">
+        <div class="front">${card.front}</div>
+        <div class="back">${card.back}</div>
+      </div>
+    </div>
+    <div class="flashcard-hint">👆 Touche la carte pour la retourner</div>`;
+
+  judgeDiv.style.display = 'none';
+}
+
+function flipCard() {
+  const card = document.getElementById('flashcard');
+  if (!card) return;
+  card.classList.toggle('flipped');
+  flashState.flipped = !flashState.flipped;
+  document.getElementById('flashJudge').style.display = flashState.flipped ? 'flex' : 'none';
+}
+
+function judgeCard(mastered) {
+  const { cards, current } = flashState;
+  if (mastered) {
+    flashState.mastered.push(cards[current]);
+  } else {
+    flashState.review.push(cards[current]);
+  }
+  flashState.current++;
+  showFlashcard();
+}
+
+function restartReview() {
+  const review = [...flashState.review];
+  flashState = { cards: review, current: 0, flipped: false, review: [], mastered: [] };
+  showFlashcard();
+}
+
+// ─── SUMMARY ───
+let ttsUtterance = null;
+function stopTTS() {
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+    ttsUtterance = null;
+  }
+  const btn = document.getElementById('ttsBtn');
+  if (btn) { btn.textContent = '🔊 Écouter'; btn.classList.remove('playing'); }
+}
+function toggleTTS(summaryHtml) {
+  if (!window.speechSynthesis) {
+    alert("La lecture audio n'est pas disponible sur ce navigateur.");
+    return;
+  }
+  if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+    stopTTS();
+    return;
+  }
+  const tmp = document.createElement('div');
+  tmp.innerHTML = summaryHtml;
+  const plain = (tmp.textContent || tmp.innerText || '').trim();
+  ttsUtterance = new SpeechSynthesisUtterance(plain);
+  ttsUtterance.lang = 'fr-FR';
+  ttsUtterance.rate = 0.88;
+  const btn = document.getElementById('ttsBtn');
+  ttsUtterance.onstart = () => { if (btn) { btn.textContent = '⏹ Arrêter'; btn.classList.add('playing'); } };
+  ttsUtterance.onend = () => { if (btn) { btn.textContent = '🔊 Écouter'; btn.classList.remove('playing'); } };
+  ttsUtterance.onerror = () => { if (btn) { btn.textContent = '🔊 Écouter'; btn.classList.remove('playing'); } };
+  window.speechSynthesis.speak(ttsUtterance);
+}
+
+function startSummary(ch) {
+  stopTTS();
+  // Inject audio button after opening <h2> tag
+  const summaryWithBtn = ch.summary.replace(
+    /(<h2>[^<]*)/,
+    '$1<button class="summary-audio-btn" id="ttsBtn" onclick="toggleTTS(currentChapterData.summary)">🔊 Écouter</button>'
+  );
+  currentChapterData = ch;
+  document.getElementById('summaryContainer').innerHTML = summaryWithBtn;
+  showScreen('summary');
+}
+
+// ─── MINDMAP ───
+let mmZoom = 100;
+
+function startMindmap(ch) {
+  const mm = ch.mindmap;
+  const container = document.getElementById('mindmapContainer');
+  mmZoom = 100;
+  const cx = 350, cy = 200;
+  const branchR = 140, childR = 100;
+
+  let svg = `<svg id="mmSvg" viewBox="0 0 700 400" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<rect x="${cx-75}" y="${cy-24}" width="150" height="48" rx="12" fill="#e94560"/>`;
+  svg += `<text class="mm-text" x="${cx}" y="${cy}" font-size="13" font-weight="bold">${mm.center}</text>`;
+
+  const n = mm.branches.length;
+  mm.branches.forEach((branch, i) => {
+    const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
+    const bx = cx + Math.cos(angle) * branchR;
+    const by = cy + Math.sin(angle) * branchR;
+
+    svg += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${branch.color}" stroke-width="2.5" opacity="0.5"/>`;
+    svg += `<rect x="${bx-55}" y="${by-18}" width="110" height="36" rx="8" fill="${branch.color}" opacity="0.9"/>`;
+    svg += `<text class="mm-text" x="${bx}" y="${by}" font-size="12">${branch.label}</text>`;
+
+    const nc = branch.children.length;
+    branch.children.forEach((child, j) => {
+      const spreadAngle = 0.55;
+      const startAngle = angle - spreadAngle * (nc - 1) / 2;
+      const childAngle = startAngle + j * spreadAngle;
+      const chx = bx + Math.cos(childAngle) * childR;
+      const chy = by + Math.sin(childAngle) * childR;
+
+      svg += `<line x1="${bx}" y1="${by}" x2="${chx}" y2="${chy}" stroke="${branch.color}" stroke-width="1.5" opacity="0.35"/>`;
+      svg += `<rect x="${chx-48}" y="${chy-14}" width="96" height="28" rx="6" fill="${branch.color}" opacity="0.25" stroke="${branch.color}" stroke-width="0.8"/>`;
+      svg += `<text class="mm-text-sm" x="${chx}" y="${chy}" font-size="10">${child}</text>`;
+    });
+  });
+
+  svg += `</svg>`;
+  container.innerHTML = `
+    <div class="mindmap-zoom">
+      <button onclick="zoomMindmap(-20)">−</button>
+      <button onclick="zoomMindmap(0)">↺</button>
+      <button onclick="zoomMindmap(20)">+</button>
+    </div>
+    <div class="mindmap-scroll" id="mmScroll">${svg}</div>
+    <div style="font-size:12px;color:var(--text2);margin-top:10px">Pince pour zoomer ou utilise les boutons</div>`;
+  showScreen('mindmap');
+}
+
+function zoomMindmap(delta) {
+  if (delta === 0) { mmZoom = 100; }
+  else { mmZoom = Math.max(80, Math.min(250, mmZoom + delta)); }
+  const svg = document.getElementById('mmSvg');
+  if (svg) svg.style.width = mmZoom + '%';
+}
+
+// ══════════════════════════════════════════════════
+//  RESOURCES — Liste des documents envoyés par matière
+// ══════════════════════════════════════════════════
+
+// ⬇️ Kader : ajoute ici chaque document que tu envoies à Claude
+// Format : { name, type ('pdf'|'image'|'doc'), chapter, date, note }
+const RESOURCES = {};
+
+const RESOURCES_SUBJECT_LABELS = {
+  francais: { emoji: "📖", name: "Français" },
+  maths: { emoji: "🔢", name: "Maths" },
+  histoire: { emoji: "🏛️", name: "Histoire" },
+  geographie: { emoji: "🌍", name: "Géographie" },
+  sciences: { emoji: "🔬", name: "Sciences" },
+  anglais: { emoji: "🇬🇧", name: "Anglais" },
+  emc: { emoji: "🤝", name: "EMC" },
+  arts: { emoji: "🎨", name: "Arts" }
+};
+
+const FILE_ICONS = { pdf: "📄", image: "🖼️", doc: "📝" };
+
+// ══════════════════════════════════════════════════
+//  DEVOIRS À VENIR — bandeau d'accueil (éval, DM, etc.)
+//  Pour en ajouter un : date au format "YYYY-MM-DD",
+//  chapters = liste d'id de chapitres (DATA[subject].chapters)
+// ══════════════════════════════════════════════════
+const DEVOIRS = [];
+
+
+function buildDevoirCardHtml(d, todayStr, opts = {}) {
+  const { inArchive = false } = opts;
+  const subj = DATA[d.subject];
+  const daysLeft = Math.round((new Date(d.date) - new Date(todayStr)) / 86400000);
+  const badge = daysLeft === 0 ? "Aujourd'hui" : daysLeft === 1 ? "Demain" : daysLeft < 0 ? "Passé" : `J-${daysLeft}`;
+  const chips = d.chapters.map(chId => {
+    const ch = subj.chapters.find(c => c.id === chId);
+    if (!ch) return '';
+    return `<div class="devoir-chip" data-subject="${d.subject}" data-chapter="${chId}">${subj.emoji} ${ch.title}</div>`;
+  }).join('');
+
+  const subjLabel = `<span class="devoir-subject-label">${subj.emoji} ${subj.name}</span>`;
+
+  const sessionCount = d.sessionLabels ? d.sessionLabels.filter(l => !l.toLowerCase().includes('test final')).length : 0;
+  if (inArchive) {
+    const reviseBtn = sessionCount > 0
+      ? `<button class="archive-action-btn" data-devoir="${d.id}" style="background:var(--yellow);color:#1a1a2e;">🎯 Réviser en ${sessionCount} séances</button>`
+      : '';
+    const aideBtn = d.aide
+      ? `<button class="archive-action-btn" data-aide-devoir="${d.id}" style="background:var(--purple);color:#fff;">💡 Aide pas à pas</button>`
+      : '';
+    return `<div class="archive-devoir-card">
+      <div class="devoir-head">
+        <span class="devoir-badge">✅ ${badge} · ${d.dateLabel}</span>
+        ${subjLabel}
+      </div>
+      <div class="devoir-title">${d.title}</div>
+      <div class="devoir-note">${d.note}</div>
+      <div class="devoir-chips">${chips}</div>
+      <div class="archive-actions">${aideBtn}${reviseBtn}</div>
+      <button class="archive-undo-btn" data-undo-devoir="${d.id}">↩ Marquer comme non terminé</button>
+    </div>`;
+  } else {
+    const reviseBtn = sessionCount > 0
+      ? `<button class="devoir-revise-btn" data-devoir="${d.id}" style="margin-top:${d.aide ? '8px' : '12px'}">🎯 Réviser en ${sessionCount} séances</button>`
+      : '';
+    const aideBtn = d.aide
+      ? `<button class="devoir-revise-btn" data-aide-devoir="${d.id}" style="background:var(--purple);color:#fff;margin-top:12px">💡 Aide pas à pas pour ce devoir</button>`
+      : '';
+    return `<div class="devoir-card">
+      <div class="devoir-head">
+        <span class="devoir-badge">${badge} · ${d.dateLabel}</span>
+        ${subjLabel}
+      </div>
+      <div class="devoir-title">${d.title}</div>
+      <div class="devoir-note">${d.note}</div>
+      <div class="devoir-chips">${chips}</div>
+      ${aideBtn}
+      ${reviseBtn}
+      <button class="devoir-done-btn" data-done-devoir="${d.id}">☐ Marquer ce devoir comme fait</button>
+    </div>`;
+  }
+}
+
+function closeAllSheets() {
+  document.getElementById('devoirsOverlay')?.classList.remove('show');
+  document.getElementById('archiveOverlay')?.classList.remove('show');
+}
+
+function bindDevoirCardEvents(container, onDoneToggle) {
+  container.querySelectorAll('.devoir-chip').forEach(chip => {
+    chip.addEventListener('click', () => { closeAllSheets(); openChapter(chip.dataset.subject, chip.dataset.chapter); });
+  });
+  container.querySelectorAll('[data-aide-devoir]').forEach(btn => {
+    btn.addEventListener('click', () => { closeAllSheets(); openAideDevoir(btn.dataset.aideDevoir); });
+  });
+  container.querySelectorAll('[data-done-devoir]').forEach(btn => {
+    btn.addEventListener('click', () => { toggleDevoirDone(btn.dataset.doneDevoir); onDoneToggle(); });
+  });
+  container.querySelectorAll('[data-undo-devoir]').forEach(btn => {
+    btn.addEventListener('click', () => { toggleDevoirDone(btn.dataset.undoDevoir); onDoneToggle(); });
+  });
+  container.querySelectorAll('.devoir-revise-btn[data-devoir]').forEach(btn => {
+    btn.addEventListener('click', () => { closeAllSheets(); openRevisionSessions(btn.dataset.devoir); });
+  });
+  container.querySelectorAll('.archive-action-btn[data-devoir]').forEach(btn => {
+    btn.addEventListener('click', () => { closeAllSheets(); openRevisionSessions(btn.dataset.devoir); });
+  });
+}
+
+function updateDevoirsBtns() {
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const upcoming = DEVOIRS.filter(d => d.date >= todayStr);
+  const active = upcoming.filter(d => !isDevoirDone(d.id));
+  const done = upcoming.filter(d => isDevoirDone(d.id));
+
+  // Badge 📚 devoirs actifs
+  const dbadge = document.getElementById('devoirsBadge');
+  if (dbadge) {
+    if (active.length > 0) { dbadge.textContent = active.length; dbadge.classList.add('show'); }
+    else { dbadge.textContent = ''; dbadge.classList.remove('show'); }
+  }
+
+  // Bouton 🏆 archive
+  const archBtn = document.getElementById('archiveBtn');
+  const archBadge = document.getElementById('archiveBadge');
+  if (archBtn) {
+    if (done.length > 0) { archBtn.classList.add('has-done'); archBadge.textContent = done.length; }
+    else { archBtn.classList.remove('has-done'); archBadge.textContent = ''; }
+  }
+}
+
+function renderDevoirs() {
+  updateDevoirsBtns();
+  renderDevoirsInline();
+}
+renderDevoirs();
+
+function renderDevoirsInline() {
+  const container = document.getElementById('devoirsInline');
+  if (!container) return;
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const active = DEVOIRS
+    .filter(d => d.date >= todayStr && !isDevoirDone(d.id))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (active.length === 0) { container.innerHTML = ''; return; }
+
+  // Trouver la prochaine date
+  const nextDate = active[0].dateLabel;
+  const nbJours = [...new Set(active.map(d => d.date))].length;
+  const subLabel = nbJours === 1
+    ? `Pour ${nextDate}`
+    : `Prochain : ${nextDate} · ${nbJours} jours avec des devoirs`;
+
+  container.innerHTML = `
+    <div class="devoirs-inline-banner" onclick="openDevoirsSheet()">
+      <div class="dib-icon">📚</div>
+      <div class="dib-body">
+        <div class="dib-title">Mes devoirs</div>
+        <div class="dib-sub">${subLabel}</div>
+      </div>
+      <div class="dib-badge">${active.length}</div>
+      <div class="dib-arrow">›</div>
+    </div>`;
+}
+
+// ─── PANEL DEVOIRS (bottom-sheet) ───
+function openDevoirsSheet() {
+  const content = document.getElementById('devoirsSheetContent');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const active = DEVOIRS
+    .filter(d => d.date >= todayStr && !isDevoirDone(d.id))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (active.length === 0) {
+    content.innerHTML = `<div class="archive-empty">🎉 Tous les devoirs sont faits !<br><br>Retrouve-les dans l'archive 🏆</div>`;
+  } else {
+    // Grouper par jour
+    const byDay = {};
+    active.forEach(d => {
+      if (!byDay[d.date]) byDay[d.date] = [];
+      byDay[d.date].push(d);
+    });
+    let html = '';
+    Object.keys(byDay).sort().forEach(dateKey => {
+      const dayDevoirs = byDay[dateKey];
+      const dayLabel = dayDevoirs[0].dateLabel;
+      html += `<div class="devoirs-day-label">📅 ${dayLabel}</div>`;
+      html += dayDevoirs.map(d => buildDevoirCardHtml(d, todayStr, { inArchive: false })).join('');
+    });
+    content.innerHTML = html;
+    bindDevoirCardEvents(content, () => {
+      updateDevoirsBtns();
+      openDevoirsSheet(); // re-render
+    });
+  }
+
+  document.getElementById('devoirsOverlay').classList.add('show');
+}
+
+function closeDevoirsSheet() {
+  document.getElementById('devoirsOverlay').classList.remove('show');
+}
+
+function closeDevoirsIfBg(e) {
+  if (e.target === document.getElementById('devoirsOverlay')) closeDevoirsSheet();
+}
+
+// ─── ARCHIVE DEVOIRS TERMINÉS ───
+function openArchive() {
+  const overlay = document.getElementById('archiveOverlay');
+  const content = document.getElementById('archiveContent');
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const done = DEVOIRS
+    .filter(d => d.date >= todayStr && isDevoirDone(d.id))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  if (done.length === 0) {
+    content.innerHTML = `<div class="archive-empty">Aucun devoir terminé pour l'instant.<br><br>Quand tu coches un devoir comme fait,<br>il apparaît ici 🏆</div>`;
+  } else {
+    content.innerHTML =
+      `<div class="archive-sync-note">📱 Note : les devoirs cochés ne se synchronisent pas entre tes appareils. Si tu coches un devoir sur l'ordi, il faut le recocher sur le téléphone.</div>` +
+      done.map(d => buildDevoirCardHtml(d, todayStr, { inArchive: true })).join('');
+    bindDevoirCardEvents(content, () => {
+      updateDevoirsBtns();
+      openArchive(); // re-render le panel
+    });
+  }
+
+  overlay.classList.add('show');
+}
+
+function closeArchive() {
+  document.getElementById('archiveOverlay').classList.remove('show');
+}
+
+function closeArchiveIfBg(e) {
+  if (e.target === document.getElementById('archiveOverlay')) closeArchive();
+}
+
+// ══════════════════════════════════════════════════
+//  MODE RÉVISION — répartit le quiz de plusieurs
+//  chapitres en N séances équilibrées (ex: 2 jours)
+// ══════════════════════════════════════════════════
+function shuffleArr(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function getRevisionProgress() {
+  try { return JSON.parse(localStorage.getItem('revisionProgress') || '{}'); }
+  catch (e) { return {}; }
+}
+function markSessionDone(devoirId, sessionIndex) {
+  try {
+    const prog = getRevisionProgress();
+    prog[devoirId] = prog[devoirId] || [];
+    if (!prog[devoirId].includes(sessionIndex)) prog[devoirId].push(sessionIndex);
+    localStorage.setItem('revisionProgress', JSON.stringify(prog));
+  } catch (e) {}
+}
+function isSessionDone(devoirId, sessionIndex) {
+  const prog = getRevisionProgress();
+  return !!(prog[devoirId] && prog[devoirId].includes(sessionIndex));
+}
+
+// Case à cocher "devoir fait" sur chaque carte du bandeau — indépendant
+// du suivi des séances de révision, car un devoir peut être fait sans
+// passer par le mode révision (ex: l'exercice papier lui-même).
+function getDevoirsDone() {
+  try { return JSON.parse(localStorage.getItem('devoirsDone') || '{}'); }
+  catch (e) { return {}; }
+}
+function isDevoirDone(devoirId) {
+  return !!getDevoirsDone()[devoirId];
+}
+function toggleDevoirDone(devoirId) {
+  try {
+    const done = getDevoirsDone();
+    done[devoirId] = !done[devoirId];
+    localStorage.setItem('devoirsDone', JSON.stringify(done));
+  } catch (e) {}
+}
+
+// Construit les N séances : chaque chapitre est découpé en N tranches
+// mélangées, et la tranche i de chaque chapitre rejoint la séance i.
+// Ainsi chaque séance couvre TOUS les chapitres du devoir, aucune notion
+// n'est laissée de côté même si une seule séance est faite.
+function buildRevisionSessions(devoir) {
+  const subj = DATA[devoir.subject];
+  // sessionLabels peut contenir la séance "Test final" — on ne crée des séances
+  // que pour les labels qui ne sont PAS le test final
+  const sessionLabelsFull = devoir.sessionLabels || [];
+  const sessionLabels = sessionLabelsFull.filter(l => !l.toLowerCase().includes('test final'));
+  const n = sessionLabels.length;
+  if (n === 0) return [];
+
+  // Calculer le pool total pour choisir le plafond par séance
+  let totalPool = [];
+  devoir.chapters.forEach(chId => {
+    const ch = subj.chapters.find(c => c.id === chId);
+    if (ch && ch.quiz) totalPool.push(...ch.quiz);
+  });
+  // Séances : 10q si pool < 15, sinon 20q
+  // Le test final aura TOUJOURS plus : séances=10 → test=20, séances=20 → test=tout le pool
+  const questionsPerSession = totalPool.length >= 15 ? 20 : 10;
+
+  const sessions = Array.from({ length: n }, (_, i) => ({ questions: [], chapterTitles: [], label: sessionLabels[i] }));
+
+  devoir.chapters.forEach(chId => {
+    const ch = subj.chapters.find(c => c.id === chId);
+    if (!ch) return;
+    const pool = shuffleArr([...ch.quiz]);
+    const chunkSize = Math.ceil(pool.length / n);
+    for (let i = 0; i < n; i++) {
+      const slice = pool.slice(i * chunkSize, (i + 1) * chunkSize);
+      sessions[i].questions.push(...slice);
+      if (slice.length > 0) sessions[i].chapterTitles.push(ch.title);
+    }
+  });
+
+  // Plafonner chaque séance
+  sessions.forEach(s => {
+    s.questions = shuffleArr(s.questions).slice(0, questionsPerSession);
+  });
+  return sessions;
+}
+
+// Construit le pool pour le test d'évaluation
+// Le test final doit TOUJOURS avoir plus de questions que les séances :
+//   séances = 10q (pool < 15)  → test = min(pool, 20)
+//   séances = 20q (pool ≥ 15)  → test = tout le pool (sans plafond artificiel)
+function buildEvalTestQuestions(devoir) {
+  const subj = DATA[devoir.subject];
+  const all = [];
+  devoir.chapters.forEach(chId => {
+    const ch = subj.chapters.find(c => c.id === chId);
+    if (ch && ch.quiz) all.push(...ch.quiz);
+  });
+  const questionsPerSession = all.length >= 15 ? 20 : 10;
+  // test final = au moins questionsPerSession+5, et tout le pool si possible
+  const limit = questionsPerSession === 10 ? 20 : all.length;
+  return shuffleArr(all).slice(0, limit);
+}
+
+function isEvalDevoir(devoir) {
+  return devoir.id.startsWith('eval-') || devoir.id.startsWith('controle-');
+}
+
+function openRevisionSessions(devoirId, isBack) {
+  const devoir = DEVOIRS.find(d => d.id === devoirId);
+  if (!devoir) return;
+  currentDevoirId = devoirId;
+  const subj = DATA[devoir.subject];
+  if (!isBack) navStack.push('revision');
+
+  document.getElementById('revisionTitle').innerHTML =
+    `<span class="emoji">🎯</span><h2>${devoir.title}</h2><div class="sub">${devoir.dateLabel}</div>`;
+  document.getElementById('headerSub').textContent = 'Mode révision';
+
+  const chapterLinks = devoir.chapters.map(chId => {
+    const ch = subj.chapters.find(c => c.id === chId);
+    if (!ch) return '';
+    return `<button class="devoir-chip" data-subject="${devoir.subject}" data-chapter="${chId}" style="margin:6px 4px 0">📖 ${ch.title}</button>`;
+  }).join('');
+
+  const sessions = buildRevisionSessions(devoir);
+  const isEval = isEvalDevoir(devoir);
+  const evalQuestions = isEval ? buildEvalTestQuestions(devoir) : [];
+  const evalDoneKey = `evalTest_${devoir.id}`;
+  let evalTestDone = false;
+  try { evalTestDone = !!JSON.parse(localStorage.getItem(evalDoneKey)); } catch(e) {}
+
+  const introText = isEval
+    ? `Révise d'abord avec les séances, puis teste-toi avec le test d'évaluation.<div style="text-align:center">${chapterLinks}</div>`
+    : `Chaque séance couvre tout le programme — fais-les toutes les deux pour ne rien manquer.<div style="text-align:center">${chapterLinks}</div>`;
+
+  const container = document.getElementById('revisionSessions');
+  const sessionsHtml = sessions.map((s, i) => {
+    const done = isSessionDone(devoir.id, i);
+    return `<div class="revision-card ${done ? 'done' : ''}">
+      <div class="rev-head">
+        <span class="rev-label">${s.label}</span>
+        ${done ? '<span class="rev-done-badge">✓ Fait</span>' : ''}
+      </div>
+      <div class="rev-sub">${s.questions.length} questions</div>
+      <div class="rev-chapters">${subj.emoji} <b>${s.chapterTitles.join(' + ')}</b></div>
+      <button class="revision-start-btn ${done ? 'redo' : ''}" data-session="${i}" data-devoir="${devoir.id}">
+        ${done ? '🔄 Refaire cette séance' : '▶️ Démarrer la séance'}
+      </button>
+    </div>`;
+  }).join('');
+
+  const evalCardHtml = isEval && evalQuestions.length > 0 ? `
+    <div class="revision-card eval-test-card ${evalTestDone ? 'done' : ''}">
+      <div class="rev-head">
+        <span class="rev-label" style="background:rgba(233,69,96,0.25);color:#ff7675;">🧪 Test d'évaluation</span>
+        ${evalTestDone ? '<span class="rev-done-badge">✓ Fait</span>' : '<span class="rev-done-badge" style="background:rgba(233,69,96,0.2);color:#ff7675;">À faire en dernier</span>'}
+      </div>
+      <div class="rev-sub">${evalQuestions.length} questions — toutes les notions du chapitre</div>
+      <div class="rev-chapters">${subj.emoji} <b>Simulation de l'évaluation réelle</b></div>
+      <button class="revision-start-btn eval-test-btn ${evalTestDone ? 'redo' : ''}" style="background:var(--red,#e94560);color:#fff;" data-eval-test="${devoir.id}">
+        ${evalTestDone ? '🔄 Refaire le test' : '🧪 Lancer le test d\'évaluation'}
+      </button>
+    </div>` : '';
+
+  container.innerHTML = `<div class="revision-intro">${introText}</div>${sessionsHtml}${evalCardHtml}`;
+
+  container.querySelectorAll('.revision-start-btn[data-session]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      startRevisionSession(btn.dataset.devoir, parseInt(btn.dataset.session, 10));
+    });
+  });
+  container.querySelectorAll('[data-eval-test]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      startEvalTest(btn.dataset.evalTest);
+    });
+  });
+  container.querySelectorAll('.devoir-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      viewChapterSummary(devoirId, btn.dataset.subject, btn.dataset.chapter);
+    });
+  });
+
+  showScreen('revision');
+}
+
+function startRevisionSession(devoirId, sessionIndex) {
+  const devoir = DEVOIRS.find(d => d.id === devoirId);
+  const sessions = buildRevisionSessions(devoir);
+  const session = sessions[sessionIndex];
+  navStack.push('quiz');
+  quizState = {
+    questions: session.questions,
+    current: 0,
+    score: 0,
+    results: [],
+    revisionMeta: { devoirId, sessionIndex, label: session.label },
+    recallChapters: findChaptersByIds(devoir.chapters || [])
+  };
+  showQuizQuestion();
+  showScreen('quiz');
+}
+
+function startEvalTest(devoirId) {
+  const devoir = DEVOIRS.find(d => d.id === devoirId);
+  if (!devoir) return;
+  const questions = buildEvalTestQuestions(devoir);
+  if (!questions.length) return;
+  navStack.push('quiz');
+  quizState = {
+    questions,
+    current: 0,
+    score: 0,
+    results: [],
+    evalTestMeta: { devoirId, label: '🧪 Test d\'évaluation' },
+    recallChapters: findChaptersByIds(devoir.chapters || [])
+  };
+  showQuizQuestion();
+  showScreen('quiz');
+}
+
+// ══════════════════════════════════════════════════
+//  AIDE AU DEVOIR — indices progressifs pour un exercice
+//  précis (jamais la réponse) : chaque clic révèle 1 indice
+//  de plus par phrase, indépendamment des autres.
+// ══════════════════════════════════════════════════
+let aideHintState = {}; // { itemIndex: nombre d'indices déjà révélés }
+
+function openAideDevoir(devoirId, isBack) {
+  const devoir = DEVOIRS.find(d => d.id === devoirId);
+  if (!devoir || !devoir.aide) return;
+  currentDevoirId = devoirId;
+  if (!isBack) { aideHintState = {}; navStack.push('aide'); }
+
+  document.getElementById('aideTitle').innerHTML =
+    `<span class="emoji">💡</span><h2>Aide au devoir</h2><div class="sub">${devoir.title}</div>`;
+  document.getElementById('headerSub').textContent = 'Aide pas à pas';
+
+  const subj = DATA[devoir.subject];
+  const chapterLinks = (devoir.chapters || []).map(chId => {
+    const ch = subj.chapters.find(c => c.id === chId);
+    if (!ch) return '';
+    return `<button class="devoir-chip" data-subject="${devoir.subject}" data-chapter="${chId}" style="margin-right:8px;margin-top:8px">📖 Voir le résumé : ${ch.title}</button>`;
+  }).join('');
+
+  document.getElementById('aideMethod').innerHTML =
+    `<strong>Consigne :</strong> ${devoir.aide.instructions}<br><br>
+     Clique sur « Indice suivant » phrase par phrase, un petit pas à la fois — la réponse ne sera jamais donnée, juste de quoi te mettre sur la piste.
+     ${chapterLinks ? `<div style="margin-top:4px">${chapterLinks}</div>` : ''}`;
+
+  document.getElementById('aideMethod').querySelectorAll('.devoir-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      viewChapterSummary(devoirId, btn.dataset.subject, btn.dataset.chapter);
+    });
+  });
+
+  renderAidePhrases(devoir);
+  showScreen('aide');
+}
+
+// Ouvre le résumé d'un chapitre directement depuis l'écran d'aide ou de
+// révision d'un devoir, sans perdre le fil : le bouton retour ramène à
+// l'écran du devoir (aide ou séances), pas à la liste des matières.
+function viewChapterSummary(devoirId, subjectId, chapterId) {
+  const subj = DATA[subjectId];
+  const ch = subj.chapters.find(c => c.id === chapterId);
+  if (!ch) return;
+  currentSubject = subjectId;
+  currentChapter = chapterId;
+  currentDevoirId = devoirId;
+  navStack.push('summary');
+  document.getElementById('headerSub').textContent = ch.title;
+  startSummary(ch);
+}
+
+// Aère les indices : retours à la ligne respectés, un élément par ligne quand ils sont séparés par « · ».
+function fmtHint(h) {
+  return String(h).split(/(<[^>]*>)/).map(p => (p.startsWith('<') || /^\s*$/.test(p)) ? p : p.replace(/\n/g, '<br>').replace(/ · /g, '<br>')).join('');
+}
+
+// Construit le bloc HTML d'une piste d'indices (A ou B) pour une phrase.
+function renderHintTrack(itemIndex, track, label, hints) {
+  const state = aideHintState[itemIndex] || {};
+  const revealed = state[track] || 0;
+  const hintsHtml = revealed > 0
+    ? `<div class="aide-hint-box">${hints.slice(0, revealed).map((h, hi) => `<div class="hint-item"><div class="hint-head">💡 <strong>Indice ${hi + 1}</strong></div><div class="hint-body">${fmtHint(h)}</div></div>`).join('')}</div>`
+    : '';
+  const allSpent = revealed >= hints.length;
+  const btnLabel = revealed === 0 ? `💡 Indice (${label})` : (allSpent ? '✓ Tous les indices donnés' : `💡 Indice suivant (${revealed}/${hints.length})`);
+  return `<div class="aide-track">
+    ${hintsHtml}
+    <button class="aide-hint-btn ${allSpent ? 'spent' : ''}" data-item="${itemIndex}" data-track="${track}" ${allSpent ? 'disabled' : ''}>${btnLabel}</button>
+  </div>`;
+}
+
+function renderAidePhrases(devoir) {
+  const container = document.getElementById('aidePhrases');
+  const itemLabel = devoir.aide.itemLabel || 'Phrase';
+  container.innerHTML = devoir.aide.items.map((item, i) => {
+    const tracksHtml = item.tracks.map(t => {
+      const subtask = t.subtaskLabel ? `<div class="aide-subtask">${t.subtaskLabel}</div>` : '';
+      return `${subtask}${renderHintTrack(i, t.id, t.btnLabel, t.hints)}`;
+    }).join('');
+    return `<div class="aide-card">
+      <div class="aide-num">${itemLabel} ${i + 1}</div>
+      <div class="aide-text">${item.text}</div>
+      ${tracksHtml}
+    </div>`;
+  }).join('') + (devoir.aide.closing ? `<div class="revision-intro">${devoir.aide.closing}</div>` : '');
+
+  container.querySelectorAll('.aide-hint-btn:not(.spent)').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.item, 10);
+      const track = btn.dataset.track;
+      aideHintState[i] = aideHintState[i] || {};
+      aideHintState[i][track] = (aideHintState[i][track] || 0) + 1;
+      renderAidePhrases(devoir);
+    });
+  });
+}
+
+function openResources() {
+  renderResDocsTab();
+  renderResProgrammeTab();
+  document.getElementById('resourcesOverlay').classList.add('show');
+}
+
+function switchResTab(tab) {
+  ['docs','programme'].forEach(t => {
+    document.getElementById('resTab-' + t).classList.toggle('active', t === tab);
+    document.getElementById('resTabContent-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+function renderResDocsTab() {
+  const body = document.getElementById('resTabContent-docs');
+  let totalDocs = 0;
+
+  // Construire le texte à copier (format clair pour le prof)
+  let copyLines = [];
+  copyLines.push('📚 Documents de cours' + (CONFIG.prenom ? ' de ' + CONFIG.prenom : '') + ' — CM2');
+  copyLines.push('');
+
+  let html = '';
+
+  Object.entries(RESOURCES).forEach(([subjectKey, docs]) => {
+    if (!docs || docs.length === 0) return;
+    totalDocs += docs.length;
+    const subj = RESOURCES_SUBJECT_LABELS[subjectKey] || { emoji: "📚", name: subjectKey };
+    // Tri alphabétique
+    const sorted = [...docs].sort((a, b) => a.name.localeCompare(b.name, 'fr'));
+
+    copyLines.push(subj.emoji + ' ' + subj.name.toUpperCase());
+    sorted.forEach(doc => {
+      const ext = doc.type === 'pdf' ? '.pdf' : doc.type === 'doc' ? '.docx' : '.' + (doc.type || 'pdf');
+      copyLines.push('  • ' + doc.name + ext);
+    });
+    copyLines.push('');
+
+    html += `<div class="resources-subject-block">
+      <h4>${subj.emoji} ${subj.name} <span style="font-size:11px;font-weight:400;color:var(--text2)">${sorted.length} doc${sorted.length > 1 ? 's' : ''}</span></h4>`;
+    sorted.forEach(doc => {
+      const icon = FILE_ICONS[doc.type] || "📄";
+      const ext = doc.type === 'pdf' ? '.pdf' : doc.type === 'doc' ? '.docx' : '.' + (doc.type || 'pdf');
+      html += `<div class="resources-file-item" style="border-left-color:${DATA[subjectKey]?.color || 'var(--accent)'}">
+        <span class="resources-file-icon">${icon}</span>
+        <div class="resources-file-info">
+          <div class="resources-file-name">${doc.name}<span style="color:var(--text2);font-size:11px">${ext}</span></div>
+          <div class="resources-file-meta">${doc.chapter} · ${doc.date}</div>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  const copyText = copyLines.join('\n');
+
+  if (totalDocs === 0) {
+    html = `<div class="resources-empty"><div class="big">📂</div>Aucun document enregistré.</div>`;
+  }
+
+  html += `<div class="resources-add-hint">
+    💡 <strong>Pour ajouter :</strong> envoie le PDF à Claude avec "Ajoute ce cours pour Mon CM2".
+  </div>`;
+
+  body.innerHTML = `
+    <button class="res-copy-btn" id="docsCopyBtn" onclick="copyDocs()">
+      <span class="copy-default">📋 Copier la liste pour le prof</span>
+      <span class="copy-ok">✅ Copié !</span>
+    </button>
+    ${html}`;
+
+  // Stocker le texte à copier dans un attribut data
+  document.getElementById('docsCopyBtn').dataset.text = copyText;
+}
+
+function copyDocs() {
+  const btn = document.getElementById('docsCopyBtn');
+  const text = btn.dataset.text || '';
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 2000);
+  }).catch(() => {
+    // Fallback : sélection manuelle
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 2000);
+  });
+}
+
+function renderResProgrammeTab() {
+  const body = document.getElementById('resTabContent-programme');
+
+  // Construire le programme : chapitres uniques par matière
+  let copyLines = [];
+  copyLines.push('📋 Programme' + (CONFIG.prenom ? ' de ' + CONFIG.prenom : '') + ' — CM2');
+  copyLines.push('');
+
+  let html = '';
+
+  Object.entries(RESOURCES).forEach(([subjectKey, docs]) => {
+    if (!docs || docs.length === 0) return;
+    const subj = RESOURCES_SUBJECT_LABELS[subjectKey] || { emoji: "📚", name: subjectKey };
+
+    // Chapitres uniques, avec compte de docs
+    const chapCount = {};
+    docs.forEach(doc => {
+      const ch = doc.chapter || '(non classé)';
+      chapCount[ch] = (chapCount[ch] || 0) + 1;
+    });
+    const chapsSorted = Object.keys(chapCount).sort((a, b) => a.localeCompare(b, 'fr'));
+    const subjectColor = DATA[subjectKey]?.color || 'var(--accent)';
+
+    copyLines.push(subj.emoji + ' ' + subj.name.toUpperCase());
+    chapsSorted.forEach(ch => copyLines.push('  • ' + ch));
+    copyLines.push('');
+
+    html += `<div class="prog-matiere-block">
+      <div class="prog-matiere-title">${subj.emoji} ${subj.name}</div>`;
+    chapsSorted.forEach(ch => {
+      const count = chapCount[ch];
+      html += `<div class="prog-chapitre" style="border-left-color:${subjectColor}">
+        <div class="prog-ch-name">${ch}</div>
+        <div class="prog-ch-count">${count} doc${count > 1 ? 's' : ''}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  });
+
+  const copyText = copyLines.join('\n');
+
+  body.innerHTML = `
+    <button class="prog-copy-btn" id="progCopyBtn" onclick="copyProg()">
+      <span class="copy-default">📋 Copier le programme pour le prof</span>
+      <span class="copy-ok">✅ Copié !</span>
+    </button>
+    ${html}
+    <div class="resources-add-hint">
+      💡 Ce programme se construit automatiquement à partir des documents enregistrés.
+    </div>`;
+
+  document.getElementById('progCopyBtn').dataset.text = copyText;
+}
+
+function copyProg() {
+  const btn = document.getElementById('progCopyBtn');
+  const text = btn.dataset.text || '';
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 2000);
+  }).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 2000);
+  });
+}
+
+function closeResources() {
+  document.getElementById('resourcesOverlay').classList.remove('show');
+}
+
+function closeResourcesIfBg(e) {
+  if (e.target === document.getElementById('resourcesOverlay')) closeResources();
+}
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+updateDevoirsBtns();
+
+// Affiche le numéro de version dans le header
+(function showVersion() {
+  const v = document.querySelector('meta[name="app-version"]')?.content;
+  const el = document.getElementById('appVersionLabel');
+  if (v && el) el.textContent = 'v' + v;
+})();
+
+// ══════════════════════════════════════════════════
+//  AUTO-UPDATE : vérifie la version à chaque lancement
+//  Fonctionne en PWA (écran d'accueil iOS) — recharge
+//  automatiquement si une nouvelle version est dispo.
+// ══════════════════════════════════════════════════
+(function checkForUpdate() {
+  // Récupère la version actuelle depuis le meta tag
+  const currentVersion = document.querySelector('meta[name="app-version"]')?.content;
+  if (!currentVersion) return;
+
+  // Fonction qui fait le vrai check réseau
+  function doCheck() {
+    // Jamais pendant une activité (quiz, fiches, aide…) : seulement sur l'écran d'accueil
+    if (!document.getElementById('screen-subjects')?.classList.contains('active')) return;
+    fetch(location.origin + location.pathname + '?v=' + Date.now(), {
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache' }
+    })
+    .then(r => r.text())
+    .then(html => {
+      const m = html.match(/<meta name="app-version" content="([^"]+)"/);
+      if (m && m[1] && m[1] !== currentVersion) {
+        // Un seul rechargement par nouvelle version (évite toute boucle si le cache sert encore l'ancienne page)
+        let dejaTente = false;
+        try {
+          dejaTente = sessionStorage.getItem('majTentee') === m[1];
+          sessionStorage.setItem('majTentee', m[1]);
+        } catch (e) { dejaTente = true; }
+        if (dejaTente) return;
+        if (!document.getElementById('screen-subjects')?.classList.contains('active')) return;
+        // Nouvelle version détectée → recharge propre
+        location.reload();
+      }
+    })
+    .catch(() => {}); // Pas de réseau → pas grave, on garde le cache
+  }
+
+  // Vérifie dès que la page est visible (lancement depuis l'écran d'accueil)
+  if (document.visibilityState === 'visible') {
+    // Petit délai pour ne pas bloquer l'affichage initial
+    setTimeout(doCheck, 1500);
+  }
+  // Vérifie aussi à chaque fois que l'app revient au premier plan
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'visible') {
+      setTimeout(doCheck, 500);
+    }
+  });
+})();
+
+/* ═══ Zoom photos + taille minimale du texte (téléphone) ═══ */
+(function () {
+  const EXCL = '.quiz-option, button, #screen-mindmap, .header, .subject-card, .activity-btn, .chapter-item, .zwrap, #zoomBox, .encourage-toast, [class*="koala"]';
+  const ZOOMED = '#screen-quiz, #screen-flashcards, #screen-summary, #screen-revision, #screen-aide, #screen-chapters, #screen-activities, #devoirsSheetContent, #archiveContent';
+
+  function decorate() {
+    document.querySelectorAll('img, svg').forEach(el => {
+      if (el.dataset.zd || el.closest(EXCL)) return;
+      if (el.tagName.toLowerCase() === 'svg' && el.parentNode.closest && el.parentNode.closest('svg')) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 90 || r.height < 50) return;
+      el.dataset.zd = '1';
+      const par = el.parentNode;
+      const w = document.createElement('span');
+      w.className = 'zwrap' + (r.width >= (par.clientWidth || 0) * 0.9 ? ' zfull' : '');
+      par.insertBefore(w, el);
+      w.appendChild(el);
+    });
+    // texte trop petit dans les contenus : plancher à 12 px (avant agrandissement)
+    document.querySelectorAll(ZOOMED).forEach(root => {
+      root.querySelectorAll('[style*="font-size"]').forEach(n => {
+        if (n.dataset.fs || n instanceof SVGElement) return;
+        n.dataset.fs = '1';
+        const m = /font-size:\s*([0-9.]+)px/.exec(n.getAttribute('style'));
+        if (m && parseFloat(m[1]) < 12) n.style.fontSize = '12px';
+      });
+    });
+  }
+  let pending = false;
+  function schedule() { if (pending) return; pending = true; requestAnimationFrame(() => { pending = false; decorate(); }); }
+  new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+  window.addEventListener('load', schedule);
+  window.addEventListener('resize', schedule);
+
+  // ── visionneuse ──
+  const box = document.createElement('div');
+  box.id = 'zoomBox';
+  box.innerHTML = '<div class="zoom-bar"><span class="zoom-hint">Pince · double-tape</span>' +
+    '<button type="button" id="zoomMinus">−</button><button type="button" id="zoomPlus">+</button>' +
+    '<button type="button" class="zoom-close" id="zoomClose">✕</button></div><div id="zoomStage"></div>';
+  document.body.appendChild(box);
+  const stage = box.querySelector('#zoomStage');
+  let s = 1, tx = 0, ty = 0, base = { w: 0, h: 0 };
+  const ptrs = new Map();
+  let pinch = null, pan = null, lastTap = 0, tapStart = null;
+
+  function content() { return stage.firstElementChild; }
+  function clampT() {
+    const c = content(); if (!c) return;
+    const vw = box.clientWidth, vh = box.clientHeight;
+    const bw = base.w || c.offsetWidth || 0, bh = base.h || c.offsetHeight || 0;
+    const mx = Math.max(0, (bw * s - vw) / 2 + 40), my = Math.max(0, (bh * s - vh) / 2 + 40);
+    tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty));
+  }
+  function apply() { clampT(); stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')'; }
+  function zoomAt(ns, px, py) {
+    ns = Math.min(8, Math.max(1, ns));
+    const cx = box.clientWidth / 2, cy = box.clientHeight / 2;
+    const k = ns / s;
+    tx = (px - cx) - k * ((px - cx) - tx);
+    ty = (py - cy) - k * ((py - cy) - ty);
+    s = ns; if (s === 1) { tx = 0; ty = 0; }
+    apply();
+  }
+  function open(el) {
+    stage.innerHTML = '';
+    let c;
+    if (el.tagName.toLowerCase() === 'img') {
+      c = new Image(); c.src = el.currentSrc || el.src;
+      c.style.cssText = 'max-width:100vw;max-height:100vh;max-height:100dvh;width:auto;height:auto;object-fit:contain;';
+    } else {
+      c = el.cloneNode(true);
+      if (!c.getAttribute('viewBox')) {
+        const w = parseFloat(el.getAttribute('width')) || el.getBoundingClientRect().width;
+        const h = parseFloat(el.getAttribute('height')) || el.getBoundingClientRect().height;
+        c.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      }
+      c.removeAttribute('width'); c.removeAttribute('height');
+      c.style.cssText = 'width:100vw;height:auto;max-height:100vh;max-height:100dvh;display:block;';
+    }
+    stage.appendChild(c);
+    box.classList.add('show');
+    s = 1; tx = 0; ty = 0; stage.style.transform = 'none';
+    const r = c.getBoundingClientRect(); base = { w: r.width, h: r.height };
+    apply();
+  }
+  function close() { box.classList.remove('show'); stage.innerHTML = ''; ptrs.clear(); pinch = null; pan = null; }
+  window.closeZoomBox = close;
+
+  document.addEventListener('click', e => {
+    const z = e.target.closest && e.target.closest('.zwrap');
+    if (z && z.firstElementChild) { e.preventDefault(); e.stopPropagation(); open(z.firstElementChild); }
+  }, true);
+  box.querySelector('#zoomClose').addEventListener('click', close);
+  box.querySelector('#zoomPlus').addEventListener('click', () => zoomAt(s * 1.6, box.clientWidth / 2, box.clientHeight / 2));
+  box.querySelector('#zoomMinus').addEventListener('click', () => zoomAt(s / 1.6, box.clientWidth / 2, box.clientHeight / 2));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('show')) close(); });
+  box.addEventListener('wheel', e => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.2 : 1 / 1.2), e.clientX, e.clientY); }, { passive: false });
+
+  function dist() { const p = [...ptrs.values()]; return Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); }
+  function mid() { const p = [...ptrs.values()]; return { x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 }; }
+  box.addEventListener('pointerdown', e => {
+    if (e.target.closest('.zoom-bar')) return;
+    box.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size === 2) { const m = mid(); pinch = { d: dist(), s: s, m: m, tx: tx, ty: ty }; pan = null; tapStart = null; }
+    else if (ptrs.size === 1) { pan = { x: e.clientX, y: e.clientY, tx: tx, ty: ty }; tapStart = { x: e.clientX, y: e.clientY, t: Date.now() }; }
+  });
+  box.addEventListener('pointermove', e => {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (ptrs.size >= 2 && pinch) {
+      const m = mid(), ns = Math.min(8, Math.max(1, pinch.s * dist() / pinch.d));
+      const cx = box.clientWidth / 2, cy = box.clientHeight / 2, k = ns / pinch.s;
+      tx = (pinch.m.x - cx) - k * ((pinch.m.x - cx) - pinch.tx) + (m.x - pinch.m.x);
+      ty = (pinch.m.y - cy) - k * ((pinch.m.y - cy) - pinch.ty) + (m.y - pinch.m.y);
+      s = ns; if (s === 1) { tx = 0; ty = 0; }
+      apply();
+    } else if (pan && s > 1) {
+      tx = pan.tx + (e.clientX - pan.x); ty = pan.ty + (e.clientY - pan.y); apply();
+    }
+    if (tapStart && Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 10) tapStart = null;
+  });
+  function up(e) {
+    if (!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (ptrs.size === 1) { const p = [...ptrs.values()][0]; pan = { x: p.x, y: p.y, tx: tx, ty: ty }; }
+    if (ptrs.size === 0) {
+      pan = null;
+      if (tapStart && Date.now() - tapStart.t < 300) {
+        const now = Date.now();
+        if (now - lastTap < 320) { zoomAt(s > 1.05 ? 1 : 3, tapStart.x, tapStart.y); lastTap = 0; }
+        else lastTap = now;
+      }
+      tapStart = null;
+    }
+  }
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+})();
+</script>
+</body>
+</html>
